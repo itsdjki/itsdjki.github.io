@@ -44,7 +44,7 @@ export async function startKiFlip(canvas, {
   shaderUrl = 'shaders/ki_icon_flip.frag',
   atlasUrl = 'img/icon_atlas.png',
   still = false,        // prefers-reduced-motion: draw one frame and stop
-  maxFps = 30,
+  maxFps = 20,
   onLost = () => {},    // WebGL context lost (GPU reset): page falls back to CSS
 } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
@@ -91,8 +91,8 @@ export async function startKiFlip(canvas, {
 
   // Render below screen resolution (the canvas is scaled up with hard pixel edges)
   // and drop the scale if frames run slow, so phones stay smooth and cool.
-  let scale = Math.min(1, 0.6 * (window.devicePixelRatio || 1));
-  const MAX_PIXELS = 700000;
+  let scale = Math.min(0.6, 0.35 * (window.devicePixelRatio || 1));
+  const MAX_PIXELS = 250000;
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     let s = scale;
@@ -125,7 +125,7 @@ export async function startKiFlip(canvas, {
     draw((now - t0) / 1000);
     // adaptive quality: if we can't hold the frame cap, render fewer pixels
     if (dt > 1000 / maxFps * 1.6 && dt < 500) slow++; else slow = Math.max(0, slow - 1);
-    if (++frames > 20 && slow > 12 && scale > 0.2) { scale *= 0.8; slow = 0; }
+    if (++frames > 20 && slow > 12 && scale > 0.15) { scale *= 0.8; slow = 0; }
   };
   const onVis = () => {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
