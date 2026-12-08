@@ -28,6 +28,7 @@
     { "label": "Bandcamp",    "sub": "itsdjki.bandcamp.com", "url": "https://itsdjki.bandcamp.com/",                            "icon": "bandcamp", "color": "#2FB3D3" },
     { "label": "X",           "sub": "@itsdjki", "url": "https://x.com/itsdjki",                                    "icon": "x",        "color": "#000000" }
   ],
+  "booking": { "label": "Booking", "sub": "info[@]itsdjki.com", "mail": "moc.ikjdsti@ofni", "icon": "mail", "color": "#F2E33A" },
   "featured": {
     "label": "RaveStation Vol. 1", "sub": "Nawty Records",
     "url": "https://hypeddit.com/nawtyrecords/ravestationvol1", "icon": "disc", "color": "#E56826"
@@ -91,9 +92,12 @@
     var p = document.createElement('p'); p.textContent = cfg.tagline; box.appendChild(p);
     var all = [cfg.featured].concat(cfg.platforms || []);
     (cfg.folders || []).forEach(function (f) { all = all.concat(f.links); });
+    if (cfg.booking) all.push(cfg.booking);
     all.forEach(function (l) {
       if (!l) return;
-      var a = document.createElement('a'); a.href = l.url; a.textContent = l.label;
+      var a = document.createElement('a'); a.textContent = l.label;
+      if (l.mail) { a.href = '#booking'; a.onclick = function (e) { e.preventDefault(); location.href = 'mailto:' + l.mail.split('').reverse().join(''); }; box.appendChild(a); return; }
+      a.href = l.url;
       a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a);
     });
   })();
@@ -228,8 +232,11 @@
   };
 
   /* ---- One link row ---- */
+  /* Booking address is stored reversed and only assembled when tapped, to keep scrapers off it */
+  const openMail = (l) => (e) => { e.preventDefault(); window.location.href = 'mailto:' + l.mail.split('').reverse().join(''); };
   const LinkButton = ({ l, big }) => html`
-    <${Button} as="a" href=${l.url} target=${l.url.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer"
+    <${Button} as="a" href=${l.mail ? '#booking' : l.url} onClick=${l.mail ? openMail(l) : undefined}
+      target=${l.mail ? undefined : '_blank'} rel="noopener noreferrer"
       fullWidth primary=${!!big}
       style=${{ height: 'auto', minHeight: big ? 62 : 52, justifyContent: 'flex-start', gap: 12, padding: '8px 14px', fontSize: 22, color: '#0a0a0a', whiteSpace: 'normal' }}>
       <${PixelIcon} name=${l.icon} color=${l.color} size=${big ? 28 : 24} />
@@ -295,7 +302,7 @@
 
   const MI = { justifyContent: 'flex-start', gap: 12 };
   const Taskbar = ({ open, setOpen, onAbout, onShutdown, onFolder }) => {
-    const contact = allLinks.find((l) => l && l.url.startsWith('mailto:'));
+    const contact = cfg.booking;
     return html`
       <${AppBar} position="fixed" style=${{ top: 'auto', bottom: 0, zIndex: 30, paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <${Toolbar} style=${{ justifyContent: 'space-between', position: 'relative' }}>
@@ -310,7 +317,7 @@
                 ${(cfg.folders || []).map((f, i) => html`<${MenuListItem} key=${'f' + i} size="lg" style=${MI} onClick=${() => onFolder(i)}><${PixelIcon} name="folder" color=${f.color || '#F2E33A'} />${f.title}<//>`)}
                 <${Separator} />
                 <${MenuListItem} size="lg" style=${MI} onClick=${onAbout}><${PixelIcon} name="info" color="#000080" />About Ki.OS<//>
-                ${contact && html`<${MenuListItem} size="lg" as="a" href=${contact.url} style=${{ ...MI, color: 'inherit' }}><${PixelIcon} name="mail" color=${contact.color} />Contact<//>`}
+                ${contact && html`<${MenuListItem} size="lg" style=${MI} onClick=${openMail(contact)}><${PixelIcon} name="mail" color=${contact.color} />Contact<//>`}
                 <${Separator} />
                 <${MenuListItem} size="lg" style=${MI} onClick=${onShutdown}><${PixelIcon} name="window" color="#E8453C" />Shut Down…<//>
               <//>`}
@@ -377,10 +384,11 @@
 
                 <nav aria-label="Platforms" style=${{ display: 'grid', gap: 8, marginBottom: 12 }}>
                   ${(cfg.platforms || []).map((l, i) => html`<${LinkButton} key=${i} l=${l} />`)}
+                  ${cfg.booking && html`<${LinkButton} l=${cfg.booking} />`}
                 </nav>
 
                 <div style=${{ display: 'flex', gap: 4, marginTop: 2 }}>
-                  <${Frame} variant="status" style=${{ flex: 1, padding: '3px 6px', fontSize: 11 }}>${(cfg.platforms || []).length} object(s)<//>
+                  <${Frame} variant="status" style=${{ flex: 1, padding: '3px 6px', fontSize: 11 }}>${(cfg.platforms || []).length + (cfg.booking ? 1 : 0)} object(s)<//>
                   <${Frame} variant="status" style=${{ padding: '3px 6px', fontSize: 11 }}>${cfg.version}<//>
                 </div>
               <//>
