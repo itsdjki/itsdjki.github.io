@@ -196,12 +196,28 @@
 
   /* ---- Desktop: black, grain, rotated Ki.OS watermark, brand rings ---- */
   const grain = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")`;
-  const Desktop = () => html`
-    <div aria-hidden="true" style=${{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', backgroundImage: grain }}>
+  const Desktop = () => {
+    // Ki.OS icon wall shader (js/ki-flip.js). Until it is running, or if WebGL2 is
+    // missing or the GPU drops it, the CSS desktop (watermark + rings) shows instead.
+    const ref = React.useRef(null);
+    const [shader, setShader] = useState(false);
+    useEffect(() => {
+      let stop = null, dead = false;
+      import('./js/ki-flip.js')
+        .then((m) => m.startKiFlip(ref.current, { still: reduceMotion, onLost: () => setShader(false) }))
+        .then((s) => { if (dead) { if (s) s(); return; } if (s) { stop = s; setShader(true); } })
+        .catch((e) => console.warn('Ki.OS shader off:', e));
+      return () => { dead = true; if (stop) stop(); };
+    }, []);
+    return html`
+    <div aria-hidden="true" style=${{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', backgroundImage: shader ? 'none' : grain }}>
+      <canvas ref=${ref} style=${{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated', opacity: shader ? 1 : 0, transition: 'opacity .8s' }} />
+      ${!shader && html`
       <${Logo} color="#161616" style=${{ position: 'absolute', width: '150vmax', left: '-30vmax', top: '6vh', transform: 'rotate(-32deg)' }} />
       ${[['#E8453C', '-14vw', '8vh'], ['#2FB3D3', '72vw', '-6vh'], ['#34C04A', '78vw', '58vh'], ['#F2E33A', '-20vw', '72vh']].map(([c, l, t], i) => html`
-        <div key=${i} style=${{ position: 'absolute', left: l, top: t, width: '46vw', height: '46vw', maxWidth: 320, maxHeight: 320, borderRadius: '50%', border: '4px solid ' + c, opacity: 0.9 }} />`)}
+        <div key=${i} style=${{ position: 'absolute', left: l, top: t, width: '46vw', height: '46vw', maxWidth: 320, maxHeight: 320, borderRadius: '50%', border: '4px solid ' + c, opacity: 0.9 }} />`)}`}
     </div>`;
+  };
 
   /* ---- Generic Win9x dialog ---- */
   const Dialog = ({ title, icon = 'info', iconColor = '#000080', children, onClose, okLabel = 'OK' }) => html`
@@ -322,7 +338,7 @@
   };
 
   const MI = { justifyContent: 'flex-start', gap: 12 };
-  const Taskbar = ({ open, setOpen, onAbout, onShutdown, onFolder }) => {
+  const Taskbar = ({ open, setOpen, onAbout, onShutdown, onFolder, minimized, onTask }) => {
     const contact = cfg.booking;
     return html`
       <${AppBar} position="fixed" style=${{ top: 'auto', bottom: 0, zIndex: 30, paddingBottom: 'env(safe-area-inset-bottom)' }}>
@@ -343,6 +359,12 @@
                 <${MenuListItem} size="lg" style=${MI} onClick=${onShutdown}><${PixelIcon} name="window" color="#E8453C" />Shut Down…<//>
               <//>`}
           </div>
+          <${Button} active=${!minimized} onClick=${onTask} aria-pressed=${!minimized}
+            aria-label=${minimized ? 'Restore Links.exe' : 'Minimize Links.exe'}
+            style=${{ flex: '1 1 auto', minWidth: 0, maxWidth: 170, margin: '0 6px', height: 38, justifyContent: 'flex-start', gap: 6, fontWeight: minimized ? 400 : 700 }}>
+            <${Logo} onlyKi style=${{ height: 13, flex: 'none' }} title="" />
+            <span style=${{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Links.exe</span>
+          <//>
           <${Clock} />
         <//>
       <//>`;
@@ -361,6 +383,7 @@
     const [dialog, setDialog] = useState(null);
     const [off, setOff] = useState(false);
     const [folder, setFolder] = useState(null);
+    const [minimized, setMinimized] = useState(false);
     const finishBoot = () => { try { localStorage.setItem('kios-booted', '1'); } catch (e) {} setBooting(false); };
 
     useEffect(() => {
@@ -376,13 +399,18 @@
           <main style=${{ position: 'relative', zIndex: 1, minHeight: '100%', padding: '18px 12px calc(84px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
                 onClick=${() => menu && setMenu(false)}>
             <${DesktopIcons} onOpen=${setFolder} />
-            <${Window} shadow style=${{ width: '100%', maxWidth: 440 }}>
+            ${!minimized && html`<${Window} shadow style=${{ width: '100%', maxWidth: 440 }}>
               <${WindowHeader} style=${{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34 }}>
                 <span style=${{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <${Logo} onlyKi color="#fff" style=${{ height: 14 }} title="" /> Links.exe
                 </span>
-                <${Button} size="sm" square aria-label="Close" style=${{ fontWeight: 700 }}
-                  onClick=${() => setDialog('close')}>×<//>
+                <span style=${{ display: 'flex', gap: 2 }}>
+                  <${Button} size="sm" square aria-label="Minimize" onClick=${() => setMinimized(true)}>
+                    <span aria-hidden="true" style=${{ width: 8, height: 2, background: '#000', alignSelf: 'flex-end', marginBottom: 3 }} />
+                  <//>
+                  <${Button} size="sm" square aria-label="Close" style=${{ fontWeight: 700 }}
+                    onClick=${() => setDialog('close')}>×<//>
+                </span>
               <//>
 
               <${Toolbar} noPadding style=${{ padding: '2px 4px' }}>
@@ -413,10 +441,11 @@
                   <${Frame} variant="status" style=${{ padding: '3px 6px', fontSize: 11 }}>${cfg.version}<//>
                 </div>
               <//>
-            <//>
+            <//>`}
           </main>`}
 
-        ${!booting && html`<${Taskbar} open=${menu} setOpen=${setMenu} onAbout=${() => setDialog('about')} onShutdown=${() => setOff(true)} onFolder=${setFolder} />`}
+        ${!booting && html`<${Taskbar} open=${menu} setOpen=${setMenu} onAbout=${() => setDialog('about')} onShutdown=${() => setOff(true)} onFolder=${setFolder}
+          minimized=${minimized} onTask=${() => setMinimized(!minimized)} />`}
 
         ${dialog === 'about' && html`
           <${Dialog} title="About Ki.OS" onClose=${() => setDialog(null)}>
