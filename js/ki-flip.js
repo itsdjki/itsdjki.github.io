@@ -1,7 +1,10 @@
 // Ki.OS icon wall background: runs shaders/ki_icon_flip.frag (WebGL2 port of the
 // TouchDesigner ki_icon_flip GLSL TOP) on a full-screen canvas.
 // startKiFlip(canvas) resolves to a stop() function, or null if WebGL2 isn't available,
-// in which case the page keeps its plain CSS background.
+// in which case the page keeps its plain CSS background. stop.setView(v) picks what the wall does:
+//   'boot' one still frame while the boot screen runs (setup happens then, the animation waits)
+//   'open' behind Links.exe: a tiny render scaled up smooth, which reads as a blur, 12fps
+//   'min'  Links.exe minimized, the wall is the whole view: sharp pixels, 30fps
 
 // Uniform values from ki_icon_flip_preset_horizontal.json (uA.x, the time phase, is set per frame).
 const LOOP = 10;
@@ -32,6 +35,21 @@ const PRESET = {
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
+// soft view: one cheap blur pass over the tiny render (13 bilinear taps ~ a 5px-radius blur)
+const BLUR = `#version 300 es
+precision mediump float;
+uniform sampler2D uSrc; uniform vec2 uPx; out vec4 o;
+void main(){
+  vec2 uv = gl_FragCoord.xy * uPx;
+  vec4 c = texture(uSrc, uv) * 0.2;
+  for (int i = 0; i < 6; i++) {
+    float a = float(i) * 1.0472 + 0.5236;
+    vec2 d = vec2(cos(a), sin(a)) * uPx;
+    c += (texture(uSrc, uv + d * 1.3) + texture(uSrc, uv + d * 2.6)) * (0.8 / 12.0);
+  }
+  o = c;
+}`;
+
 function compile(gl, type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
@@ -42,17 +60,18 @@ function compile(gl, type, src) {
 
 export async function startKiFlip(canvas, {
   shaderUrl = 'shaders/ki_icon_flip.frag',
-  atlasUrl = 'img/icon_atlas.png',
-  still = false,        // prefers-reduced-motion: draw one frame and stop
-  maxFps = 20,
+  atlasUrls = ['img/icon_atlas.webp', 'img/icon_atlas.png'], // lossless WebP, PNG for old browsers
+  still = false,        // prefers-reduced-motion: draw one frame per view, never animate
+  view = 'open',
   onLost = () => {},    // WebGL context lost (GPU reset): page falls back to CSS
 } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
   if (!gl) return null;
 
+  const loadImg = (url) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
   const [fsrc, img] = await Promise.all([
     fetch(shaderUrl).then((r) => { if (!r.ok) throw new Error('shader ' + r.status); return r.text(); }),
-    new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = atlasUrl; }),
+    atlasUrls.slice(1).reduce((p, u) => p.catch(() => loadImg(u)), loadImg(atlasUrls[0])),
   ]);
 
   const prog = gl.createProgram();
@@ -89,55 +108,101 @@ export async function startKiFlip(canvas, {
   gl.uniform1f(U('uAtlasH'), img.naturalHeight);
   const uA = U('uA'), uRes = U('uRes');
 
-  // Render below screen resolution (the canvas is scaled up with hard pixel edges)
-  // and drop the scale if frames run slow, so phones stay smooth and cool.
-  let scale = Math.min(0.6, 0.35 * (window.devicePixelRatio || 1));
-  const MAX_PIXELS = 250000;
+  // blur program + offscreen target for the soft view
+  const blur = gl.createProgram();
+  gl.attachShader(blur, compile(gl, gl.VERTEX_SHADER, VERT));
+  gl.attachShader(blur, compile(gl, gl.FRAGMENT_SHADER, BLUR));
+  gl.bindAttribLocation(blur, loc, 'p');
+  gl.linkProgram(blur);
+  if (!gl.getProgramParameter(blur, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(blur));
+  gl.useProgram(blur);
+  gl.uniform1i(gl.getUniformLocation(blur, 'uSrc'), 1);
+  const uPx = gl.getUniformLocation(blur, 'uPx');
+  gl.useProgram(prog);
+  const rtTex = gl.createTexture(), fbo = gl.createFramebuffer();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, rtTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+  let rtW = 0, rtH = 0;
+
+  // Render below screen resolution and scale the canvas up. Scales are in CSS px.
+  // soft: behind Links.exe a ~1/5 size render, blurred in one tiny extra pass and smoothed
+  //       on the way up: stands in for a CSS blur, which costs a full-screen filter every frame.
+  // sharp: the wall on its own, hard pixel edges. Drops resolution if frames run slow.
+  const dpr = window.devicePixelRatio || 1;
+  const SOFT = { fps: 12, scale: 0.2, maxPixels: 90000, minScale: 0.1, smooth: true };
+  const SHARP = { fps: 30, scale: Math.min(1, 0.6 * dpr), maxPixels: 700000, minScale: 0.2, smooth: false };
+  let mode = view === 'open' ? SOFT : SHARP;
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    let s = scale;
-    if (w * h * s * s > MAX_PIXELS) s = Math.sqrt(MAX_PIXELS / (w * h));
+    let s = mode.scale;
+    if (w * h * s * s > mode.maxPixels) s = Math.sqrt(mode.maxPixels / (w * h));
     const W = Math.max(1, Math.round(w * s)), H = Math.max(1, Math.round(h * s));
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    canvas.style.imageRendering = mode.smooth ? 'auto' : 'pixelated';
     gl.viewport(0, 0, W, H);
     gl.uniform2f(uRes, W, H);
   };
 
   let raf = 0, last = 0, slow = 0, frames = 0, stopped = false;
+  let playing = false, clock = 2.6, prev = 0; // wall time only advances while animating
   canvas.addEventListener('webglcontextlost', () => { stopped = true; cancelAnimationFrame(raf); onLost(); }, { once: true });
 
-  const draw = (sec) => {
+  const draw = () => {
     resize();
-    PRESET.uA[0] = sec % LOOP;
+    PRESET.uA[0] = clock % LOOP;
     gl.uniform4fv(uA, PRESET.uA);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!mode.smooth) { gl.drawArrays(gl.TRIANGLES, 0, 3); return; }
+    const W = canvas.width, H = canvas.height;
+    gl.activeTexture(gl.TEXTURE1);
+    if (rtW !== W || rtH !== H) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, rtTex, 0);
+      rtW = W; rtH = H;
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);           // scene -> tiny texture
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(blur);
+    gl.uniform2f(uPx, 1 / W, 1 / H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);           // blurred -> canvas
+    gl.useProgram(prog);
   };
 
-  if (still) { draw(2.6); return () => {}; }
-
-  const t0 = performance.now();
   const frame = (now) => {
-    if (stopped) return;
+    if (stopped || !playing) { raf = 0; return; }
     raf = requestAnimationFrame(frame);
     const dt = now - last;
+    const maxFps = mode.fps;
     if (dt < 1000 / maxFps - 2) return;
-    last = now;
-    draw((now - t0) / 1000);
+    if (prev) clock += Math.min(0.25, (now - prev) / 1000);
+    prev = now; last = now;
+    draw();
     // adaptive quality: if we can't hold the frame cap, render fewer pixels
     if (dt > 1000 / maxFps * 1.6 && dt < 500) slow++; else slow = Math.max(0, slow - 1);
-    if (++frames > 20 && slow > 12 && scale > 0.15) { scale *= 0.8; slow = 0; }
+    if (++frames > 20 && slow > 12 && mode.scale > mode.minScale) { mode.scale *= 0.8; slow = 0; }
   };
-  const onVis = () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-    else if (!raf && !stopped) { last = 0; raf = requestAnimationFrame(frame); }
-  };
+  const kick = () => { if (!raf && playing && !stopped && !document.hidden) { last = 0; prev = 0; raf = requestAnimationFrame(frame); } };
+  const onVis = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); };
   document.addEventListener('visibilitychange', onVis);
-  raf = requestAnimationFrame(frame);
 
-  return () => {
+  const stop = () => {
     stopped = true;
     cancelAnimationFrame(raf);
     document.removeEventListener('visibilitychange', onVis);
   };
+  stop.setView = (v) => {
+    const next = v === 'open' ? SOFT : SHARP;
+    if (next !== mode) { mode = next; slow = 0; frames = 0; }
+    playing = !still && v !== 'boot';
+    if (playing) { cancelAnimationFrame(raf); raf = 0; kick(); } else if (!stopped) { cancelAnimationFrame(raf); raf = 0; draw(); }
+  };
+  stop.setView(view);
+  return stop;
 }
-

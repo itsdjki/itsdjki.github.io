@@ -192,24 +192,32 @@
 
   /* ---- Desktop: black, grain, rotated Ki.OS watermark, brand rings ---- */
   const grain = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")`;
-  const Desktop = ({ blurred = false }) => {
+  // Data Saver / reduced-data: keep the plain CSS desktop, skip the 400KB atlas and the GPU work
+  const saveData = !!(navigator.connection && navigator.connection.saveData) || window.matchMedia('(prefers-reduced-data: reduce)').matches;
+  const Desktop = ({ view = 'open' }) => {
     // Ki.OS icon wall shader (js/ki-flip.js). Until it is running, or if WebGL2 is
     // missing or the GPU drops it, the CSS desktop (watermark + rings) shows instead.
+    // view: 'boot' (still frame), 'open' (soft, behind Links.exe), 'min' (sharp, full view).
     const ref = React.useRef(null);
     const [shader, setShader] = useState(false);
+    const ctl = React.useRef(null);
+    const viewNow = React.useRef(view); viewNow.current = view;
     useEffect(() => {
-      let stop = null, dead = false;
+      if (saveData) return;
+      let dead = false;
       import('./js/ki-flip.js')
-        .then((m) => m.startKiFlip(ref.current, { still: reduceMotion, onLost: () => setShader(false) }))
-        .then((s) => { if (dead) { if (s) s(); return; } if (s) { stop = s; setShader(true); } })
+        .then((m) => m.startKiFlip(ref.current, { still: reduceMotion, view: viewNow.current, onLost: () => setShader(false) }))
+        .then((s) => { if (dead) { if (s) s(); return; } if (s) { ctl.current = s; s.setView(viewNow.current); setShader(true); } })
         .catch((e) => console.warn('Ki.OS shader off:', e));
-      return () => { dead = true; if (stop) stop(); };
+      return () => { dead = true; if (ctl.current) ctl.current(); ctl.current = null; };
     }, []);
+    useEffect(() => { if (ctl.current) ctl.current.setView(view); }, [view]);
+    const soft = view === 'open';
     return html`
     <div aria-hidden="true" style=${{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', backgroundImage: shader ? 'none' : grain }}>
-      <canvas ref=${ref} style=${{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated', opacity: shader ? 1 : 0,
-        filter: blurred ? 'blur(6px) brightness(.75)' : 'none', transform: blurred ? 'scale(1.06)' : 'none',
-        transition: 'opacity .8s, filter .35s, transform .35s' }} />
+      <canvas ref=${ref} style=${{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: shader ? 1 : 0,
+        transform: soft ? 'scale(1.06)' : 'none', transition: 'opacity .8s, transform .35s' }} />
+      <div style=${{ position: 'absolute', inset: 0, background: '#000', opacity: shader && soft ? 0.25 : 0, transition: 'opacity .35s' }} />
       ${!shader && html`
       <${Logo} color="#161616" style=${{ position: 'absolute', width: '150vmax', left: '-30vmax', top: '6vh', transform: 'rotate(-32deg)' }} />
       ${[['#E8453C', '-14vw', '8vh'], ['#2FB3D3', '72vw', '-6vh'], ['#34C04A', '78vw', '58vh'], ['#F2E33A', '-20vw', '72vh']].map(([c, l, t], i) => html`
@@ -399,7 +407,7 @@
 
     return html`
       <${ThemeProvider} theme=${theme}>
-        <${Desktop} blurred=${!booting && !minimized} />
+        <${Desktop} view=${booting ? 'boot' : minimized ? 'min' : 'open'} />
         ${booting ? html`<${Boot} onDone=${finishBoot} />` : html`
           <main style=${{ position: 'relative', zIndex: 1, minHeight: '100%', padding: '18px 12px calc(84px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
                 onClick=${() => menu && setMenu(false)}>
