@@ -5,6 +5,8 @@
 //   'boot' one still frame while the boot screen runs (setup happens then, the animation waits)
 //   'open' behind Links.exe: a tiny render scaled up smooth, which reads as a blur, 12fps
 //   'min'  Links.exe minimized, the wall is the whole view: sharp pixels, 30fps
+// Other full-screen shaders run through the same loader: pass shaderUrl, atlasUrls: null,
+// uniforms, loop and soft/sharp profile overrides (see BACKDROP in index.html).
 
 // Uniform values from ki_icon_flip_preset_horizontal.json (uA.x, the time phase, is set per frame).
 const LOOP = 10;
@@ -64,14 +66,19 @@ export async function startKiFlip(canvas, {
   still = false,        // prefers-reduced-motion: draw one frame per view, never animate
   view = 'open',
   onLost = () => {},    // WebGL context lost (GPU reset): page falls back to CSS
+  uniforms = PRESET,    // vec4 uniforms to set once; uA.x is overwritten with the time each frame
+  loop = LOOP,          // time wraps at this many seconds
+  soft = {}, sharp = {}, // per-shader overrides for the SOFT / SHARP render profiles
 } = {}) {
+  const P = Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, v.slice()]));
+  if (!P.uA) P.uA = [0, 0, 0, 0];
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
   if (!gl) return null;
 
   const loadImg = (url) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
   const [fsrc, img] = await Promise.all([
     fetch(shaderUrl).then((r) => { if (!r.ok) throw new Error('shader ' + r.status); return r.text(); }),
-    atlasUrls.slice(1).reduce((p, u) => p.catch(() => loadImg(u)), loadImg(atlasUrls[0])),
+    atlasUrls ? atlasUrls.slice(1).reduce((p, u) => p.catch(() => loadImg(u)), loadImg(atlasUrls[0])) : null,
   ]);
 
   const prog = gl.createProgram();
@@ -90,6 +97,7 @@ export async function startKiFlip(canvas, {
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   // atlas: flipped bottom-up and premultiplied, matching how TouchDesigner loads it
+  if (img) {
   const tex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -101,11 +109,11 @@ export async function startKiFlip(canvas, {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
 
   const U = (n) => gl.getUniformLocation(prog, n);
-  for (const [k, v] of Object.entries(PRESET)) gl.uniform4fv(U(k), v);
-  gl.uniform1i(U('uAtlasTex'), 0);
-  gl.uniform1f(U('uAtlasH'), img.naturalHeight);
+  for (const [k, v] of Object.entries(P)) gl.uniform4fv(U(k), v);
+  if (img) { gl.uniform1i(U('uAtlasTex'), 0); gl.uniform1f(U('uAtlasH'), img.naturalHeight); }
   const uA = U('uA'), uRes = U('uRes');
 
   // blur program + offscreen target for the soft view
@@ -134,8 +142,8 @@ export async function startKiFlip(canvas, {
   //       on the way up: stands in for a CSS blur, which costs a full-screen filter every frame.
   // sharp: the wall on its own, hard pixel edges. Drops resolution if frames run slow.
   const dpr = window.devicePixelRatio || 1;
-  const SOFT = { fps: 12, scale: 0.2, maxPixels: 90000, minScale: 0.1, smooth: true };
-  const SHARP = { fps: 30, scale: Math.min(1, 0.6 * dpr), maxPixels: 700000, minScale: 0.2, smooth: false };
+  const SOFT = { fps: 12, scale: 0.2, maxPixels: 90000, minScale: 0.1, smooth: true, ...soft };
+  const SHARP = { fps: 30, scale: Math.min(1, 0.6 * dpr), maxPixels: 700000, minScale: 0.2, smooth: false, ...sharp };
   let mode = view === 'open' ? SOFT : SHARP;
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -154,9 +162,9 @@ export async function startKiFlip(canvas, {
 
   const draw = () => {
     resize();
-    PRESET.uA[0] = clock % LOOP;
-    gl.uniform4fv(uA, PRESET.uA);
-    if (!mode.smooth) { gl.drawArrays(gl.TRIANGLES, 0, 3); return; }
+    P.uA[0] = clock % loop;
+    gl.uniform4fv(uA, P.uA);
+    if (!(mode.blur ?? mode.smooth)) { gl.drawArrays(gl.TRIANGLES, 0, 3); return; }  // blur defaults to the soft view
     const W = canvas.width, H = canvas.height;
     gl.activeTexture(gl.TEXTURE1);
     if (rtW !== W || rtH !== H) {

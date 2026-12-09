@@ -28,7 +28,7 @@
 </head>
 <body>
 <!-- ============================================================
-     Ki.OS Links - React95 link-in-bio
+     Ki.OS Links - Aero (Ki.OS Aero Window Kit) link-in-bio
      Paste this whole block into a Squarespace Code Block.
      To change links: edit the JSON in #kios-config below.
      ============================================================ -->
@@ -70,32 +70,208 @@
 </script>
 
 <style>
-  @font-face { font-family: 'ms_sans_serif'; src: url('https://unpkg.com/react95@4.0.0/dist/fonts/ms_sans_serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-  @font-face { font-family: 'ms_sans_serif'; src: url('https://unpkg.com/react95@4.0.0/dist/fonts/ms_sans_serif_bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-  /* W95FA (SIL OFL 1.1, see fonts/W95FA-OFL.txt): smooth Win95 system-font look for large text */
-  @font-face { font-family: 'w95fa'; src: url('fonts/w95fa.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-  #kios-root .kios-big { font-family: 'w95fa', 'ms_sans_serif', Tahoma, sans-serif; font-size: 20px; font-weight: 400; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-
-  /* Full-screen takeover so the page reads like a link-in-bio, even inside a Squarespace layout */
+  /* ============================================================
+     Ki.OS Aero: the site in the Ki.OS Aero Window Kit style
+     (Windows 7 glass, "liquid glass" direction, Ki.OS Orange tint).
+     Metrics are the kit's Scale-1 values x1.25 for phones; colours are
+     the kit's palette (aero_py / aero_gl).
+     ============================================================ */
   #kios-root {
+    --tint: 229, 104, 38;               /* Tintpreset: Ki.OS Orange #E56826 */
+    --ui: 'Segoe UI', Selawik, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
     position: fixed; inset: 0; z-index: 2147483000;
     overflow-y: auto; -webkit-overflow-scrolling: touch;
-    background-color: #000000;
-    font-family: 'ms_sans_serif', 'MS Sans Serif', Tahoma, Geneva, sans-serif;
-    font-size: 11px; line-height: 1.25; color: #0a0a0a;
-    -webkit-font-smoothing: none; -webkit-text-size-adjust: 100%;
+    background-color: #000;
+    font-family: var(--ui); font-size: 15px; line-height: 1.35; color: #000;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-text-size-adjust: 100%;
   }
   #kios-root *, #kios-root *::before, #kios-root *::after { box-sizing: border-box; }
-  #kios-root a { text-decoration: none; }
+  #kios-root a { text-decoration: none; color: inherit; }
+  :where(#kios-root) button { font: inherit; color: inherit; }
+  #kios-root :focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+
+  /* ---- glass window (aeroGlass + aeroFrameStrokes + aeroShadow) ---- */
+  .aw {
+    position: relative; border-radius: 9px 9px 8px 8px; padding: 0 10px 10px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.34) 0, rgba(255,255,255,.12) 48px, rgba(255,255,255,.04) 100%),
+      repeating-linear-gradient(118deg, transparent 0 70px, rgba(255,255,255,.07) 70px 104px, transparent 104px 190px),
+      linear-gradient(180deg, rgba(var(--tint), .78), rgba(var(--tint), .66));
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.55),                 /* 1px outer dark rim */
+      inset 0 0 0 1px rgba(255,255,255,.5),      /* 1px inner light rim */
+      inset 2px 3px 4px -1px rgba(255,255,255,.6),/* specular edge, lit from top-left */
+      inset -1px -2px 3px -1px rgba(255,255,255,.22),
+      0 8px 28px rgba(0,0,0,.55);                /* DWM drop shadow */
+  }
+  .aw-cap { display: flex; align-items: center; gap: 7px; height: 37px; padding: 0 96px 0 1px; }
+  .aw-cap.closeonly { padding-right: 62px; }
+  .aw-title {
+    font-size: 15px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff;
+    text-shadow: 0 1px 1px rgba(0,0,0,.85), 0 0 4px rgba(40,14,2,.9), 0 0 12px rgba(40,14,2,.75);   /* dark title glow: readable on orange glass */
+  }
+  .aw-btns { position: absolute; top: 1px; right: 7px; display: flex; }
+  .cb {
+    position: relative; width: 33px; height: 22px; border: 0; padding: 0; margin-left: -1px; cursor: pointer;
+    display: grid; place-items: center;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.42) 0, rgba(255,255,255,.2) 45%, transparent 45%),
+      radial-gradient(ellipse 58% 62% at 50% 108%, rgba(240,140,85,.55), transparent 72%),
+      linear-gradient(180deg, rgba(80,36,13,.24), rgba(80,36,13,.32));
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.42);
+  }
+  .cb:first-child { border-radius: 0 0 0 4px; }
+  .cb:last-child { border-radius: 0 0 4px 0; }
+  .cb:only-child { border-radius: 0 0 4px 4px; }
+  .cb:hover { filter: brightness(1.25) saturate(1.1); }
+  .cb:active { filter: brightness(.9); }
+  .cb.close {
+    width: 54px;
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 110%, rgba(255,122,60,.75), transparent 70%),
+      linear-gradient(180deg, #E0A197 0, #CF7B6E 50%, #C44F3E 50%, #C9473A 100%);
+    box-shadow: inset 0 0 0 1px rgba(92,37,29,.9), inset 0 0 0 2px rgba(255,255,255,.4);
+  }
+  .cb svg { filter: drop-shadow(0 0 1px rgba(0,0,0,.75)); }
+
+  /* client area set into the glass (aeroClientEdge) */
+  .aw-body { background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 0 0 2px rgba(255,255,255,.4); display: flex; flex-direction: column; min-height: 0; }
+  .aw-menu { display: flex; gap: 1px; height: 26px; padding: 1px 3px; background: linear-gradient(#F5F8FC, #E6ECF5); border-bottom: 1px solid #B6BCCC; flex: none; }
+  .aw-menu button { all: unset; cursor: pointer; padding: 1px 9px; border: 1px solid transparent; border-radius: 3px; font-size: 15px; }
+  .aw-menu button:hover, .aw-menu button:focus-visible { background: linear-gradient(#F1F8FD, #D5E9F7); border-color: #7DA2CE; }
+  .aw-status { display: flex; gap: 10px; justify-content: space-between; padding: 4px 9px; font-size: 13px; color: #333;
+               background: linear-gradient(#F4F6F9, #E9EDF2); border-top: 1px solid #D5DAE0; flex: none; }
+
+  /* ---- command links (Win7 task dialog style) ---- */
+  .cl {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; min-height: 58px; cursor: pointer;
+    border: 1px solid #DDE5EE; border-radius: 4px; background: linear-gradient(#FFFFFF, #F3F7FB);
+    text-align: left; transition: background-color .15s, border-color .15s;
+  }
+  .cl:hover, .cl:focus-visible { background: linear-gradient(#F1F8FD, #D5E9F7); border-color: #7DA2CE; outline: none; }
+  .cl:active { background: linear-gradient(#E5F4FC, #C4E5F6 50%, #98D1EF 50%, #68B3DB); border-color: #2C628B; }
+  .cl-t { font-size: 17px; color: #003399; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
+  .cl-s { font-size: 13px; color: #5A6779; margin-top: 2px; }
+  .cl-go { flex: none; color: #3C7FB1; }
+
+  /* ---- Win7 notification balloon ---- */
+  .balloon {
+    display: flex; gap: 11px; align-items: flex-start; padding: 10px 12px; margin-bottom: 14px;
+    background: linear-gradient(#FFFFFF, #E4E5F0); border: 1px solid #767676; border-radius: 4px;
+    box-shadow: 2px 3px 7px rgba(0,0,0,.28);
+  }
+  .balloon:hover { border-color: #3C7FB1; box-shadow: 2px 3px 7px rgba(0,0,0,.28), inset 0 0 0 1px #8AD6F7; }
+  .balloon.shows:hover { border-color: #767676; box-shadow: 2px 3px 7px rgba(0,0,0,.28); }
+  .shows-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .shows-track::-webkit-scrollbar { display: none; }
+  .shows-slide { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; display: flex; gap: 11px; align-items: center; padding: 3px 12px 4px; color: inherit; text-decoration: none; }
+  .shows-slide img { flex: none; display: block; object-fit: cover; border-radius: 2px; border: 2px solid #fff; box-shadow: 0 0 0 1px #8E9AAB, 0 2px 4px rgba(0,0,0,.25); }
+  .shows-nav { width: 22px; height: 20px; padding: 0; line-height: 16px; font-size: 16px; border: 1px solid #8E8F8F; border-radius: 3px; background: linear-gradient(#F2F2F2, #D4D4D4); color: #333; cursor: pointer; }
+  .shows-nav:disabled { opacity: .4; cursor: default; }
+  .shows-dot { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: 1px solid #8E9AAB; background: #fff; cursor: pointer; }
+  .shows-dot.on { background: #E56826; border-color: #B3511E; }
+
+  /* ---- push buttons (aeroPushButton) ---- */
+  .pb {
+    min-width: 94px; height: 29px; padding: 0 14px; cursor: pointer; font-size: 15px; color: #000;
+    border: 1px solid #707070; border-radius: 3px;
+    background: linear-gradient(#F2F2F2, #EBEBEB 50%, #DDDDDD 50%, #CFCFCF);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.8);
+  }
+  .pb.default { border-color: #3C7FB1; box-shadow: inset 0 0 0 1px #8AD6F7, inset 0 0 0 2px rgba(138,214,247,.35); }
+  .pb:hover { border-color: #3C7FB1; background: linear-gradient(#EAF6FD, #D9F0FC 50%, #BEE6FD 50%, #A7D9F5); }
+  .pb:active { border-color: #2C628B; background: linear-gradient(#E5F4FC, #C4E5F6 50%, #98D1EF 50%, #68B3DB); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+
+  /* ---- message box (aero_msgbox) ---- */
+  .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px 12px 72px; background: rgba(0,0,0,.28); }
+  .msg { display: flex; gap: 14px; align-items: flex-start; padding: 24px 22px 22px; font-size: 15px; line-height: 1.45; }
+  .strip { display: flex; justify-content: flex-end; gap: 12px; padding: 13px 14px; background: #F0F0F0; border-top: 1px solid #DFDFDF; }
+
+  /* ---- desktop icons ---- */
+  .dicon { all: unset; cursor: pointer; width: 88px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+           border: 1px solid transparent; border-radius: 3px; }
+  .dicon:hover, .dicon:focus-visible { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.42); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .dicon span { color: #fff; font-size: 13px; text-align: center; padding: 1px 6px; border-radius: 3px; background: rgba(20,22,28,.42); text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 5px rgba(0,0,0,.8); }
+
+  /* ---- superbar ---- */
+  .tb {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(52px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom) 6px; display: flex; align-items: center; gap: 8px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.2) 0, rgba(255,255,255,.07) 48%, rgba(0,0,0,.06) 50%, rgba(0,0,0,.22) 100%),
+      linear-gradient(rgba(var(--tint), .16), rgba(var(--tint), .16)),
+      rgba(14,16,22,.66);
+    border-top: 1px solid rgba(255,255,255,.38); box-shadow: 0 -1px 0 rgba(0,0,0,.6);
+    -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3);
+  }
+  .orb {
+    position: relative; width: 46px; height: 46px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex: none;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 35%, #3A3D42 0, #1B1C1F 55%, #08090A 100%);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 0 0 2px rgba(var(--tint), .55), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -4px 8px rgba(var(--tint), .5), 0 0 10px rgba(var(--tint), .55);
+  }
+  .orb::before { content: ''; position: absolute; left: 7px; right: 7px; top: 3px; height: 45%; border-radius: 50% 50% 45% 45%;
+                 background: linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.06)); }
+  .orb:hover, .orb[aria-expanded="true"] { box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 0 0 2px rgba(var(--tint), .9), inset 0 1px 1px rgba(255,255,255,.6), inset 0 -4px 10px rgba(255,150,80,.75), 0 0 18px rgba(255,150,80,.9); }
+  .orb::before { z-index: 1; }
+  .orb .kisprite { position: relative; z-index: 0; width: 28px; height: 28px; margin-top: 3px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
+  .tbtn {
+    display: flex; align-items: center; gap: 8px; height: 42px; min-width: 0; max-width: 180px; flex: 0 1 auto; padding: 0 14px;
+    border: 0; border-radius: 3px; cursor: pointer; color: #fff; font-size: 14px; text-shadow: 0 0 6px rgba(0,0,0,.9);
+    background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+  }
+  .tbtn[aria-pressed="true"] {
+    background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.12) 50%, rgba(255,255,255,.04) 50%, rgba(255,255,255,.16));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 0 0 1px rgba(0,0,0,.6);
+  }
+  .tbtn:hover { background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.16) 50%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.22)); }
+  .clock { margin-left: auto; color: #fff; font-size: 13px; line-height: 1.25; text-align: center; padding: 0 8px; text-shadow: 0 0 5px rgba(0,0,0,.9); white-space: nowrap; }
+  .showdesk { align-self: stretch; width: 15px; flex: none; border: 0; cursor: pointer; padding: 0;
+              border-left: 1px solid rgba(255,255,255,.28); box-shadow: inset 1px 0 0 rgba(0,0,0,.4);
+              background: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); }
+  .showdesk:hover { background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.12)); }
+
+  /* ---- start menu ---- */
+  .sm { position: absolute; left: 4px; bottom: calc(100% + 4px); width: min(360px, calc(100vw - 14px)); z-index: 60;
+        display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; padding: 10px 10px 10px; border-radius: 8px;
+        -webkit-backdrop-filter: blur(7px) saturate(1.35); backdrop-filter: blur(7px) saturate(1.35); }
+  .sm ul { list-style: none; margin: 0; padding: 0; }
+  .sm-left { background: #fff; border-radius: 4px; padding: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 0 2px rgba(255,255,255,.35); }
+  .sm-left li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; min-height: 44px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; font-size: 15px; }
+  .sm-left li:hover, .sm-left li:focus-visible { background: linear-gradient(#F1F8FD, #D5E9F7); border-color: #7DA2CE; outline: none; }
+  .sm-left li.sm-sep { height: 1px; min-height: 0; padding: 0; margin: 5px 4px; border: 0; background: #DADFE6; cursor: default; }
+  .sm-right { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+  .sm-right li { color: #fff; padding: 8px 10px; min-height: 40px; display: flex; align-items: center; gap: 8px; border-radius: 3px; cursor: pointer; font-size: 15px;
+                 text-shadow: 0 0 6px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6); border: 1px solid transparent; }
+  .sm-right li:hover, .sm-right li:focus-visible { background: linear-gradient(rgba(255,255,255,.32), rgba(255,255,255,.12)); border-color: rgba(255,255,255,.5); outline: none; }
+  .sm-pic { width: 60px; height: 60px; margin: 0 auto 6px; border-radius: 5px; padding: 3px; background: linear-gradient(#fff, #d9dde4);
+            box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.45); }
+  .sm-pic img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; image-rendering: pixelated; }
+  .sm-off { margin-top: auto; align-self: flex-end; }
+  .sm-off .pb { min-width: 0; color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.8); border-color: rgba(0,0,0,.6);
+                background: linear-gradient(rgba(255,255,255,.42), rgba(255,255,255,.18) 50%, rgba(80,36,13,.28) 50%, rgba(80,36,13,.18));
+                box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+  /* ---- boot (Win7 busy ring + progress bar) ---- */
+  .busy { width: 34px; height: 34px; border-radius: 50%; flex: none;
+          background: conic-gradient(from 0deg, rgba(79,195,247,0) 0, #4FC3F7 55%, #1E7BD8 100%);
+          -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px);
+          animation: kios-spin 1s linear infinite; }
+  @keyframes kios-spin { to { transform: rotate(360deg); } }
+  .pbar { position: relative; height: 18px; border: 1px solid #BCBCBC; border-radius: 3px; overflow: hidden;
+          background: linear-gradient(#F3F3F3, #E2E2E2 50%, #D6D6D6 50%, #E8E8E8); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+  .pbar i { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; transition: width .09s linear;
+            background: linear-gradient(#FBC59D, #F08A4B 46%, #E56826 47%, #D95E1E); box-shadow: inset -1px 0 0 rgba(120,40,0,.45); }
+  .pbar i::after { content: ''; position: absolute; top: 0; bottom: 0; width: 70px; left: -70px;
+                   background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation: kios-glint 1.6s ease-in-out infinite; }
+  @keyframes kios-glint { to { left: 110%; } }
+  @media (prefers-reduced-motion: reduce) { .busy, .pbar i::after { animation: none; } }
 
   /* No-JS / slow-CDN fallback: plain links, replaced once React mounts */
   .kios-fallback { max-width: 420px; margin: 0 auto; padding: 32px 16px; }
-  .kios-fallback h1 { font-size: 22px; margin: 0 0 4px; color: #fff; }
+  .kios-fallback h1 { font-size: 24px; font-weight: 400; margin: 0 0 4px; color: #fff; }
   .kios-fallback p { margin: 0 0 16px; color: #9B9BAA; }
-  .kios-fallback a {
-    display: block; margin: 0 0 10px; padding: 14px 12px; color: #0a0a0a; background: #C0C0C0;
-    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #000, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #808080;
-  }
+  .kios-fallback a { display: block; margin: 0 0 10px; padding: 14px 12px; color: #003399; background: linear-gradient(#fff, #F3F7FB); border: 1px solid #DDE5EE; border-radius: 4px; }
 </style>
 
 <div id="kios-root"><div class="kios-fallback" id="kios-fallback"></div></div>
@@ -123,31 +299,10 @@
 <script type="module">
   import React, { useState, useEffect } from 'https://esm.sh/react@18.3.1';
   import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
-  import { ThemeProvider } from 'https://esm.sh/styled-components@6.1.19?deps=react@18.3.1,react-dom@18.3.1';
   import htm from 'https://esm.sh/htm@3.1.1';
-  import original from 'https://esm.sh/react95@4.0.0/dist/themes/original?deps=react@18.3.1,react-dom@18.3.1,styled-components@6.1.19';
-  import {
-    AppBar, Toolbar, Button, Window, WindowHeader, WindowContent,
-    MenuList, MenuListItem, Separator, ProgressBar, Frame, GroupBox, Hourglass,
-  } from 'https://esm.sh/react95@4.0.0?deps=react@18.3.1,react-dom@18.3.1,styled-components@6.1.19';
 
   const html = htm.bind(React.createElement);
   const cfg = JSON.parse(document.getElementById('kios-config').textContent);
-
-  /* ---- Theme: React95 "original", tuned to the Ki.OS Window Kit measured palette ---- */
-  const theme = {
-    ...original,
-    material: '#C0C0C0',
-    borderLightest: '#FFFFFF',
-    borderLight: '#DFDFDF',
-    borderDark: '#808080',
-    borderDarkest: '#000000',
-    headerBackground: 'linear-gradient(90deg, #E56826 0%, #F5A36B 100%)', /* Win98-style caption in Ki orange */
-    hoverBackground: '#000080',
-    progress: '#E56826', /* Ki orange */
-    tooltip: '#FFFFE1',
-    desktopBackground: '#008080',
-  };
 
   /* ---- Ki.OS logo paths (from kios-logo.svg) ---- */
   const LOGO = [
@@ -157,36 +312,215 @@
     ['M1375 537C1480 537 1545 640 1545 790C1545 1070 1420 1283 1230 1283C1120 1283 1060 1190 1060 1025C1060 780 1210 537 1375 537Z M1348 563C1440 563 1477 640 1477 730C1477 1000 1350 1256 1228 1256C1160 1256 1128 1200 1128 1100C1128 830 1200 563 1348 563Z', true],
     ['M1800 537C1870 537 1915 555 1940 578C1950 587 1950 600 1947 612L1920 755C1917 768 1911 772 1905 772C1897 772 1892 765 1891 745C1888 670 1880 630 1865 600C1848 580 1830 567 1793 567C1750 567 1728 580 1712 600C1695 620 1683 650 1683 685C1683 765 1728 818 1780 880C1826 938 1875 1000 1875 1080C1875 1200 1790 1283 1672 1283C1600 1283 1550 1265 1520 1245C1505 1235 1500 1227 1502 1216L1530 1050C1533 1038 1539 1033 1546 1033C1554 1033 1558 1040 1558 1055C1560 1135 1565 1190 1592 1220C1612 1242 1640 1252 1678 1252C1760 1252 1808 1190 1808 1102C1808 1030 1765 965 1718 912C1650 836 1617 780 1617 707C1617 610 1690 537 1800 537Z'],
   ];
+  /* Ki sprite (the Ki.OS mascot, frame 0 of ki_sprite_pixel), 19x19 pixel grid */
+  const KI_SPRITE = {"#E97D44": "M0 0h18v1h-18zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM0 7h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM0 12h1v1h-1zM0 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1z", "#B3511E": "M18 0h1v1h-1zM18 1h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM17 4h1v1h-1zM17 5h1v1h-1zM17 6h1v1h-1zM17 7h1v1h-1zM17 8h1v1h-1zM17 9h1v1h-1zM17 10h1v1h-1zM16 11h1v1h-1zM16 12h1v1h-1zM16 13h1v1h-1zM16 14h1v1h-1zM16 15h1v1h-1zM0 16h17v1h-17zM1 17h2v1h-2zM14 17h2v1h-2zM1 18h2v1h-2zM14 18h2v1h-2z", "#E56826": "M1 1h17v1h-17zM1 2h17v1h-17zM1 3h17v1h-17zM1 4h16v1h-16zM1 5h16v1h-16zM1 6h4v1h-4zM7 6h5v1h-5zM14 6h3v1h-3zM1 7h4v1h-4zM7 7h5v1h-5zM14 7h3v1h-3zM1 8h3v1h-3zM6 8h5v1h-5zM13 8h4v1h-4zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h15v1h-15zM1 12h15v1h-15zM1 13h15v1h-15zM1 14h15v1h-15zM1 15h15v1h-15z", "#170D09": "M5 6h2v1h-2zM12 6h2v1h-2zM5 7h2v1h-2zM12 7h2v1h-2zM4 8h2v1h-2zM11 8h2v1h-2z"};
+  const KiSprite = ({ className = 'kisprite', style }) => html`
+    <svg className=${className} style=${style} viewBox="0 0 19 19" shape-rendering="crispEdges" aria-hidden="true">
+      ${Object.entries(KI_SPRITE).map(([fill, d]) => html`<path key=${fill} fill=${fill} d=${d} />`)}
+    </svg>`;
+
   const Logo = ({ color = '#000', style, onlyKi = false, title = 'Ki.OS' }) => html`
     <svg viewBox=${onlyKi ? '65 512 930 795' : '65 512 1905 795'} style=${style} role="img" aria-label=${title}>
       ${(onlyKi ? LOGO.slice(0, 3) : LOGO).map(([d, eo], i) =>
         html`<path key=${i} d=${d} fill=${color} fillRule=${eo ? 'evenodd' : 'nonzero'} />`)}
     </svg>`;
 
-  /* ---- 12x12 pixel icons. X = black, w = white, c = link colour, . = clear ---- */
-  const ICONS = {
-    disc: ['....XXXX....','..XXwwwwXX..','.XwwccwwwwX.','.XwccwwwwwX.','XwwwwXXwwwwX','XwwwX..XwwwX','XwwwX..XwwwX','XwwwwXXwwwwX','.XwwwwwccwX.','.XwwwwccwwX.','..XXwwwwXX..','....XXXX....'],
-    note: ['...XXXXXXXXX','...XcccccccX','...XXXXXXXXX','...X.......X','...X.......X','...X.......X','...X.......X','...X.......X','XXXX....XXXX','XccX....XccX','XccX....XccX','XXXX....XXXX'],
-    cloud: ['............','............','....XXXX....','...XwwwwX...','.XXwwwwwwXX.','XwwwwwwwwwwX','XwwwwwwwwwwX','XccccccccccX','.XXXXXXXXXX.','............','............','............'],
-    camera: ['............','...XXXX.....','XXXXXXXXXXXX','XwwwwwwwwccX','XwwwXXXXwwwX','XwwXccccXwwX','XwwXcwwcXwwX','XwwXccccXwwX','XwwwXXXXwwwX','XwwwwwwwwwwX','XXXXXXXXXXXX','............'],
-    play: ['............','XXXXXXXXXXXX','XccccccccccX','XcccwccccccX','XcccwwcccccX','XcccwwwccccX','XcccwwwwcccX','XcccwwwccccX','XcccwwcccccX','XcccwccccccX','XccccccccccX','XXXXXXXXXXXX'],
-    mail: ['............','............','XXXXXXXXXXXX','XXwwwwwwwwXX','XwXwwwwwwXwX','XwwXwwwwXwwX','XwwwXccXwwwX','XwwwwXXwwwwX','XwwwwwwwwwwX','XwwwwwwwwwwX','XXXXXXXXXXXX','............'],
-    floppy: ['XXXXXXXXXXX.','XccwwwwwwccX','XccwwwwwwccX','XccwwwwwwccX','XccccccccccX','XccccccccccX','XccXXXXXXccX','XccXwwXXXccX','XccXwwXXXccX','XccXwwXXXccX','XccXXXXXXccX','XXXXXXXXXXXX'],
-    shirt: ['...XX..XX...','.XXcXXXXcXX.','XccccccccccX','XccccccccccX','XXXccccccXXX','..XccccccX..','..XccccccX..','..XccccccX..','..XccccccX..','..XccccccX..','..XXXXXXXX..','............'],
-    x: ['XXXXXXXXXXXX','XccccccccccX','XcwwccccwwcX','XccwwccwwccX','XcccwwwwcccX','XccccwwccccX','XcccwwwwcccX','XccwwccwwccX','XcwwccccwwcX','XccccccccccX','XccccccccccX','XXXXXXXXXXXX'],
-    bandcamp: ['............','............','............','....XXXXXXXX','...XcccccccX','..XcccccccX.','.XcccccccX..','XXXXXXXXX...','............','............','............','............'],
-    folder: ['............','.XXXX.......','XccccXXXXXX.','XccccccccccX','XwwwwwwwwwwX','XccccccccccX','XccccccccccX','XccccccccccX','XccccccccccX','XccccccccccX','XXXXXXXXXXXX','............'],
-    ext: ['............','....XXXXXXX.','......XXXXX.','.....XXXXXX.','....XXX.XXX.','...XXX...XX.','..XXX.....X.','.XXX........','.XX.........','............','............','............'],
-    window: ['XXXXXXXXXXXX','XccccccccXwX','XXXXXXXXXXXX','XwwwwwwwwwwX','XwwwwwwwwwwX','XwwwwwwwwwwX','XwwwwwwwwwwX','XwwwwwwwwwwX','XwwwwwwwwwwX','XwwwwwwwwwwX','XwwwwwwwwwwX','XXXXXXXXXXXX'],
-    info: ['....XXXX....','..XXccccXX..','.XcccwwcccX.','.XcccwwcccX.','XccccccccccX','XcccwwwccccX','XccccwwccccX','XccccwwccccX','.XcccwwcccX.','.XccwwwwccX.','..XXccccXX..','....XXXX....'],
+
+  /* ---- Icons: glossy app tiles (link colour) with a white glyph, antialiased like the kit ---- */
+  const mix = (hex, to, t) => {
+    const n = parseInt(hex.replace('#', ''), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+    return 'rgb(' + c.map((v) => Math.round(v + (to - v) * t)).join(',') + ')';
   };
-  const PixelIcon = ({ name = 'window', color = '#000080', size = 24 }) => {
-    const rows = ICONS[name] || ICONS.window;
-    const fill = { X: '#000', w: '#fff', c: color };
-    const rects = [];
-    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (fill[ch]) rects.push(html`<rect key=${x + '-' + y} x=${x} y=${y} width="1" height="1" fill=${fill[ch]} />`); }));
-    return html`<svg viewBox="0 0 12 12" width=${size} height=${size} shapeRendering="crispEdges" aria-hidden="true" style=${{ flex: 'none' }}>${rects}</svg>`;
+  const luma = (hex) => { const n = parseInt(hex.replace('#', ''), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+  const GLYPHS = {
+    disc: (f, k) => html`<circle cx="12" cy="12" r="6.6" fill=${f} /><circle cx="12" cy="12" r="2.1" fill=${k} /><circle cx="12" cy="12" r=".8" fill=${f} />`,
+    note: (f) => html`<path d="M10.2 16.6V7.6l8-2v9" fill="none" stroke=${f} strokeWidth="1.8" strokeLinejoin="round" /><circle cx="8.1" cy="16.6" r="2.3" fill=${f} /><circle cx="16.1" cy="14.6" r="2.3" fill=${f} />`,
+    cloud: (f) => html`<path d="M7.6 17.2h9a3.6 3.6 0 0 0 .4-7.17A5.1 5.1 0 0 0 7.3 10.7a3.25 3.25 0 0 0 .3 6.5z" fill=${f} />`,
+    camera: (f, k) => html`<rect x="9" y="6" width="6" height="3" rx="1" fill=${f} /><rect x="4.8" y="8" width="14.4" height="10.4" rx="2.2" fill=${f} /><circle cx="12" cy="13.2" r="3.2" fill=${k} /><circle cx="12" cy="13.2" r="1.7" fill=${f} />`,
+    play: (f) => html`<path d="M9 6.8l8.4 5.2L9 17.2z" fill=${f} strokeLinejoin="round" />`,
+    mail: (f, k) => html`<rect x="4.8" y="7.2" width="14.4" height="9.8" rx="1.6" fill=${f} /><path d="M5.6 8.3l6.4 5 6.4-5" fill="none" stroke=${k} strokeWidth="1.4" strokeLinejoin="round" />`,
+    window: (f, k) => html`<rect x="4.8" y="5.8" width="14.4" height="12.4" rx="1.6" fill=${f} /><rect x="6.3" y="9" width="11.4" height="7.7" rx=".6" fill=${k} opacity=".55" />`,
+    info: (f) => html`<circle cx="12" cy="7.4" r="1.45" fill=${f} /><rect x="10.9" y="10" width="2.2" height="7.6" rx=".9" fill=${f} />`,
+    floppy: (f, k) => html`<path d="M5.8 5.2h10.3l2.9 2.9v10.7H5.8z" fill=${f} strokeLinejoin="round" /><rect x="8.4" y="5.2" width="6.2" height="4.2" rx=".4" fill=${k} /><rect x="8" y="12.4" width="8" height="5" rx=".7" fill=${k} />`,
+    shirt: (f) => html`<path d="M9 5.2 5 7.6l1.8 3.3 1.7-.8v8.6h7v-8.6l1.7.8L19 7.6l-4-2.4c-.6 1.3-1.7 2-3 2s-2.4-.7-3-2z" fill=${f} />`,
+    x: (f) => html`<path d="M7 6.2l10 11.6M17 6.2 7 17.8" stroke=${f} strokeWidth="2.3" strokeLinecap="round" />`,
+    bandcamp: (f) => html`<path d="M4.8 16.6 9.6 7.4h9.6l-4.8 9.2z" fill=${f} />`,
+    folder: (f) => html`<path d="M5 7.4h5l1.6 1.6H19v8.6H5z" fill=${f} />`,
+    ext: (f) => html`<path d="M9 7.2h7.8V15M16.6 7.4 7.6 16.4" fill="none" stroke=${f} strokeWidth="2" strokeLinecap="round" />`,
   };
+  const Tile = ({ name = 'window', color = '#3C7FB1', size = 34 }) => {
+    const light = luma(color) > 0.62;
+    const glyph = (GLYPHS[name] || GLYPHS.window)(light ? '#2B2B2B' : '#fff', color);
+    const id = 'g' + color.replace('#', '');
+    return html`
+      <svg viewBox="0 0 24 24" width=${size} height=${size} aria-hidden="true" style=${{ flex: 'none', display: 'block' }}>
+        <defs>
+          <linearGradient id=${id} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor=${mix(color, 255, 0.38)} /><stop offset="1" stopColor=${mix(color, 0, 0.12)} />
+          </linearGradient>
+        </defs>
+        <rect x=".6" y=".6" width="22.8" height="22.8" rx="5" fill=${'url(#' + id + ')'} stroke=${mix(color, 0, 0.45)} strokeWidth=".9" />
+        <rect x="1.6" y="1.6" width="20.8" height="20.8" rx="4.2" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth=".7" />
+        ${glyph}
+        <path d="M1.8 6.4C1.8 3.7 3.7 1.8 6.4 1.8h11.2c2.7 0 4.6 1.9 4.6 4.6v3.4C15.6 12.6 8.4 12.6 1.8 9.8z" fill="#fff" opacity=".3" />
+      </svg>`;
+  };
+  /* Win7-style manila folder */
+  const Folder = ({ size = 46 }) => html`
+    <svg viewBox="0 0 48 48" width=${size} height=${size} aria-hidden="true" style=${{ display: 'block', filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.5))' }}>
+      <defs>
+        <linearGradient id="fdb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E9BE52" /><stop offset="1" stopColor="#C8932A" /></linearGradient>
+        <linearGradient id="fdf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF0B5" /><stop offset=".5" stopColor="#F9D873" /><stop offset="1" stopColor="#EFBC45" /></linearGradient>
+      </defs>
+      <path d="M4 11.5a2 2 0 0 1 2-2h11.5l4 4H42a2 2 0 0 1 2 2V39a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="url(#fdb)" stroke="#A87A1E" strokeWidth=".8" />
+      <rect x="8" y="15.5" width="32" height="20" rx="1" fill="#fff" stroke="#D8D8D8" strokeWidth=".6" />
+      <path d="M2.8 21a2 2 0 0 1 2-2.2h38.4a2 2 0 0 1 2 2.2l-1.8 18.2a2 2 0 0 1-2 1.8H6.6a2 2 0 0 1-2-1.8z" fill="url(#fdf)" stroke="#B9882A" strokeWidth=".8" />
+      <path d="M4.2 21.2c0-.8.6-1.3 1.3-1.3h37c.7 0 1.3.5 1.3 1.3l-.3 3.2c-12.6 2-26.4 2-39.1 0z" fill="#fff" opacity=".55" />
+    </svg>`;
+  /* Ki.OS steel icons: original skeuomorphic system icons in a riveted, brushed-steel style
+     (chunky industrial casing, chrome hinge, orange enamel badge, a lit status LED).
+     kind picks the badge glyph: note, wave, shirt, or ki (the Ki sprite). */
+  const STEEL_GLYPHS = {
+    note: html`<path d="M6.2 3.2l6.6-1.6v8.3a2.1 2.1 0 1 1-1.3-1.9V4.4L7.5 5.4v6.1a2.1 2.1 0 1 1-1.3-1.9z" />`,
+    wave: html`<path d="M1.5 7.2h1.4v1.6H1.5zM3.9 5.4h1.4v5.2H3.9zM6.3 2.6h1.4v10.8H6.3zM8.7 4.4h1.4v7.2H8.7zM11.1 6.2h1.4v3.6h-1.4zM13.5 7.2h1.1v1.6h-1.1z" />`,
+    shirt: html`<path d="M5.4 2.2L2 4.2l1.3 3 1.6-.8v7.4h6.2V6.4l1.6.8 1.3-3-3.4-2c-.4 1-1.4 1.7-2.6 1.7S5.8 3.2 5.4 2.2z" />`,
+  };
+  const folderKind = (f) => f.icon || (/music/i.test(f.title) ? 'note' : /sample|pack/i.test(f.title) ? 'wave' : /merch/i.test(f.title) ? 'shirt' : 'ki');
+  const SteelFolder = ({ kind = 'ki', size = 46 }) => html`
+    <svg viewBox="0 0 48 48" width=${size} height=${size} aria-hidden="true" style=${{ display: 'block', filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.55))' }}>
+      <defs>
+        <linearGradient id="stb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4F5F7" /><stop offset=".42" stopColor="#BFC4CA" /><stop offset=".5" stopColor="#959BA3" /><stop offset="1" stopColor="#C9CDD2" /></linearGradient>
+        <linearGradient id="stt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#DADDE1" /><stop offset="1" stopColor="#8E949C" /></linearGradient>
+        <linearGradient id="stc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".35" stopColor="#B4BAC1" /><stop offset=".7" stopColor="#4C5159" /><stop offset="1" stopColor="#A9AFB6" /></linearGradient>
+        <radialGradient id="ste" cx=".42" cy=".3" r=".85"><stop offset="0" stopColor="#FFC08F" /><stop offset=".45" stopColor="#E56826" /><stop offset="1" stopColor="#8E360C" /></radialGradient>
+        <radialGradient id="str" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".5" stopColor="#A3A9B1" /><stop offset="1" stopColor="#3E434B" /></radialGradient>
+        <radialGradient id="stl" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#FFF3C4" /><stop offset=".5" stopColor="#FFB23F" /><stop offset="1" stopColor="#FF8A00" stopOpacity="0" /></radialGradient>
+      </defs>
+      <path d="M6 13V9.6A1.6 1.6 0 0 1 7.6 8h10.2l3 3H40a2 2 0 0 1 2 2" fill="url(#stt)" stroke="#3A3E48" strokeWidth=".8" />
+      <rect x="4" y="11.5" width="40" height="28.5" rx="3" fill="url(#stb)" stroke="#3A3E48" strokeWidth=".9" />
+      <rect x="5" y="12.5" width="38" height="26.5" rx="2.2" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth=".6" />
+      <g stroke="#fff" strokeOpacity=".18" strokeWidth=".35">${[15, 18, 21, 30, 33, 36].map((y) => html`<line key=${y} x1="6" x2="42" y1=${y} y2=${y} />`)}</g>
+      ${[[7.5, 15], [40.5, 15], [7.5, 35.5], [40.5, 35.5], [24, 14.3], [24, 36.6]].map(([x, y], i) => html`
+        <g key=${i}><circle cx=${x} cy=${y} r="1.25" fill="url(#str)" stroke="#2C3036" strokeWidth=".35" /></g>`)}
+      <rect x="15.2" y="16.6" width="17.6" height="17.6" rx="2.6" fill="#2A2D33" />
+      <rect x="16" y="17.4" width="16" height="16" rx="2" fill="url(#ste)" />
+      <g transform="translate(16 17.4)">
+        ${STEEL_GLYPHS[kind]
+          ? html`<g fill="#3A1505" opacity=".45" transform="translate(.3 .5)">${STEEL_GLYPHS[kind]}</g><g fill="#FFF8F0">${STEEL_GLYPHS[kind]}</g>`
+          : html`<svg x="2.2" y="2.2" width="11.6" height="11.6" viewBox="0 0 19 19" shapeRendering="crispEdges"><path fill="#FFF8F0" d=${Object.entries(KI_SPRITE).filter(([c]) => c !== '#170D09').map(([, d]) => d).join('')} /></svg>`}
+      </g>
+      <path d="M16.6 18.4q0-.6.6-.6h13.6q.6 0 .6.6v4.4q-7.4 2.2-14.8 0z" fill="#fff" opacity=".38" />
+      <rect x="5" y="38.4" width="38" height="5" rx="2.5" fill="url(#stc)" stroke="#2C3036" strokeWidth=".6" />
+      <rect x="13" y="38.4" width=".7" height="5" fill="#2C3036" opacity=".55" /><rect x="34.3" y="38.4" width=".7" height="5" fill="#2C3036" opacity=".55" />
+      <circle cx="38.6" cy="33.6" r="2.2" fill="url(#stl)" /><circle cx="38.6" cy="33.6" r=".75" fill="#FFE9B0" />
+    </svg>`;
+  const iconSvg = (size) => ({ viewBox: '0 0 48 48', width: size, height: size, 'aria-hidden': 'true', style: { display: 'block', filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.55))' } });
+  const Rivet = ({ x, y }) => html`<circle cx=${x} cy=${y} r="1.2" fill="url(#str)" stroke="#2C3036" strokeWidth=".35" />`;
+  const SpriteMark = ({ x, y, w, fill = '#FFF8F0' }) => html`
+    <svg x=${x} y=${y} width=${w} height=${w} viewBox="0 0 19 19" shapeRendering="crispEdges">
+      <path fill=${fill} d=${Object.entries(KI_SPRITE).filter(([c]) => c !== '#170D09').map(([, d]) => d).join('')} /></svg>`;
+  // shared paint: steel body, chrome, enamel, rivet, LED (ids are global; identical on every icon)
+  const SteelDefs = () => html`
+    <defs>
+      <linearGradient id="stb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4F5F7" /><stop offset=".42" stopColor="#BFC4CA" /><stop offset=".5" stopColor="#959BA3" /><stop offset="1" stopColor="#C9CDD2" /></linearGradient>
+      <linearGradient id="stc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".35" stopColor="#B4BAC1" /><stop offset=".7" stopColor="#4C5159" /><stop offset="1" stopColor="#A9AFB6" /></linearGradient>
+      <radialGradient id="ste" cx=".42" cy=".3" r=".85"><stop offset="0" stopColor="#FFC08F" /><stop offset=".45" stopColor="#E56826" /><stop offset="1" stopColor="#8E360C" /></radialGradient>
+      <radialGradient id="str" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".5" stopColor="#A3A9B1" /><stop offset="1" stopColor="#3E434B" /></radialGradient>
+      <radialGradient id="stl" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#FFF3C4" /><stop offset=".5" stopColor="#FFB23F" /><stop offset="1" stopColor="#FF8A00" stopOpacity="0" /></radialGradient>
+      <radialGradient id="stv" cx=".4" cy=".35" r=".75"><stop offset="0" stopColor="#4A4C52" /><stop offset=".6" stopColor="#15161A" /><stop offset="1" stopColor="#060607" /></radialGradient>
+      <linearGradient id="stp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5A5F68" /><stop offset="1" stopColor="#2A2D33" /></linearGradient>
+      <linearGradient id="stf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F59A5E" /><stop offset=".5" stopColor="#E56826" /><stop offset="1" stopColor="#A9440F" /></linearGradient>
+    </defs>`;
+  const Led = ({ x, y }) => html`<circle cx=${x} cy=${y} r="2.2" fill="url(#stl)" /><circle cx=${x} cy=${y} r=".75" fill="#FFE9B0" />`;
+
+  /* Music: a minimal steel deck, black vinyl, orange label, one chrome tonearm */
+  const Turntable = ({ size }) => html`
+    <svg ...${iconSvg(size)}>
+      <${SteelDefs} />
+      <rect x="3" y="9" width="42" height="32" rx="4" fill="url(#stb)" stroke="#3A3E48" strokeWidth=".9" />
+      <rect x="4" y="10" width="40" height="30" rx="3.2" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth=".6" />
+      <circle cx="21" cy="25" r="12.2" fill="#2C3036" />
+      <circle cx="21" cy="25" r="11.4" fill="url(#stv)" />
+      <path d="M13.2 18.8a10.4 10.4 0 0 1 10.6-4.3" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="1.1" strokeLinecap="round" />
+      <circle cx="21" cy="25" r="4.2" fill="#E56826" />
+      <circle cx="21" cy="25" r=".8" fill="#E8EAED" />
+      <path d="M39 14.6V27.4L33.6 31.6" fill="none" stroke="#3A3E48" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M39 14.6V27.4L33.6 31.6" fill="none" stroke="url(#stc)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="39" cy="14.6" r="2.6" fill="url(#str)" stroke="#2C3036" strokeWidth=".4" />
+    </svg>`;
+
+  /* Sample Packs: a riveted steel sampler, amber LCD with a waveform, chrome knobs, rubber pads (two lit) */
+  const Sampler = ({ size }) => html`
+    <svg ...${iconSvg(size)}>
+      <${SteelDefs} />
+      <rect x="4" y="7" width="40" height="35" rx="3" fill="url(#stb)" stroke="#3A3E48" strokeWidth=".9" />
+      <rect x="5" y="8" width="38" height="33" rx="2.2" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth=".6" />
+      ${[[7, 10], [41, 10], [7, 39], [41, 39]].map(([x, y], i) => html`<${Rivet} key=${i} x=${x} y=${y} />`)}
+      <rect x="9" y="10.4" width="19" height="8" rx="1.2" fill="#2C3036" />
+      <rect x="9.7" y="11.1" width="17.6" height="6.6" rx=".7" fill="#1A1410" />
+      <path d="M10.6 14.4h1.4l.9-2 1.1 4 1-3.2.8 1.8.9-1.4 1 2.6 1.1-3.6 1 3 .8-1.2h3.6" fill="none" stroke="#FF8A3D" strokeWidth=".7" strokeLinejoin="round" />
+      <path d="M9.9 11.3h17.2v1.6c-5.7.9-11.5.9-17.2 0z" fill="#fff" opacity=".12" />
+      ${[32.6, 38.6].map((x) => html`<g key=${x}>
+        <circle cx=${x} cy="14.4" r="2.9" fill="#2C3036" /><circle cx=${x} cy="14.4" r="2.4" fill="url(#str)" />
+        <path d=${`M${x} 14.4l1.3-1.6`} stroke="#2A2D33" strokeWidth=".7" strokeLinecap="round" /></g>`)}
+      ${[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => {
+        const x = 8.6 + c * 8, y = 21.4 + r * 6.1, lit = (r === 0 && c === 2) || (r === 1 && c === 0);
+        return html`<g key=${r * 4 + c}>
+          <rect x=${x} y=${y} width="6.8" height="5" rx="1.1" fill="#24272C" />
+          <rect x=${x + 0.35} y=${y + 0.3} width="6.1" height="4.3" rx=".9" fill=${lit ? 'url(#ste)' : 'url(#stp)'} />
+          <rect x=${x + 0.8} y=${y + 0.6} width="5.2" height="1.3" rx=".6" fill="#fff" opacity=${lit ? 0.45 : 0.16} /></g>`;
+      }))}
+      <${Led} x=${41} y=${34.6} />
+    </svg>`;
+
+  /* Merch: the black Ki.OS tee on a chrome hanger: orange serif chest print, small tagline lines and mark */
+  const Tee = ({ size }) => html`
+    <svg ...${iconSvg(size)}>
+      <${SteelDefs} />
+      <defs>
+        <linearGradient id="stk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4A4D54" /><stop offset=".5" stopColor="#202226" /><stop offset="1" stopColor="#0E0F11" /></linearGradient>
+        <clipPath id="stkc"><path d="M17 13.2C16 15 13.6 15.4 9.6 16.2L4.6 24.4 10.8 27.4 12.2 24.4V44H35.8V24.4L37.2 27.4 43.4 24.4 38.4 16.2C34.4 15.4 32 15 31 13.2 29.4 15.6 26.8 16.6 24 16.6S18.6 15.6 17 13.2Z" /></clipPath>
+      </defs>
+      <path d="M24 9.6V7.4a2.4 2.4 0 1 0-2.4-2.4" fill="none" stroke="#3A3E48" strokeWidth="1.9" strokeLinecap="round" />
+      <path d="M24 9.6V7.4a2.4 2.4 0 1 0-2.4-2.4" fill="none" stroke="url(#stc)" strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M17 13.2C16 15 13.6 15.4 9.6 16.2L4.6 24.4 10.8 27.4 12.2 24.4V44H35.8V24.4L37.2 27.4 43.4 24.4 38.4 16.2C34.4 15.4 32 15 31 13.2 29.4 15.6 26.8 16.6 24 16.6S18.6 15.6 17 13.2Z" fill="url(#stk)" stroke="#000" strokeWidth=".8" strokeLinejoin="round" />
+      <text x="24" y="25.4" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="6.4" fontWeight="700" letterSpacing="-.2" fill="#E56826">Ki.OS</text>
+      <path d="M17.6 27.6h11.2M17.6 29.2h8.4" stroke="#E56826" strokeOpacity=".8" strokeWidth=".55" />
+      <rect x="29.6" y="26.9" width="2.6" height="2.6" fill="#E56826" />
+      <path d="M8 14.6L24 9.6 40 14.6" fill="none" stroke="#3A3E48" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 14.6L24 9.6 40 14.6" fill="none" stroke="url(#stc)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12.6 17.6c4.6-1 8.4 1 11.4 1" fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>`;
+
+  // Each folder gets its own object; anything else gets the steel folder with a badge
+  const SteelIcon = ({ kind = 'ki', size = 46 }) =>
+    kind === 'note' ? html`<${Turntable} size=${size} />`
+    : kind === 'wave' ? html`<${Sampler} size=${size} />`
+    : kind === 'shirt' ? html`<${Tee} size=${size} />`
+    : html`<${SteelFolder} kind=${kind} size=${size} />`;
+  /* Dialog icons (aeroDialogIcon): glossy blue disc "i", yellow triangle "!", red disc "x" */
+  const DlgIcon = ({ kind = 'info', size = 40 }) => html`
+    <svg viewBox="0 0 32 32" width=${size} height=${size} aria-hidden="true" style=${{ flex: 'none', display: 'block' }}>
+      <defs>
+        <radialGradient id="dib" cx=".45" cy=".3" r=".8"><stop offset="0" stopColor="#9FD3FF" /><stop offset=".55" stopColor="#3B8FE0" /><stop offset="1" stopColor="#1557A8" /></radialGradient>
+        <radialGradient id="dir" cx=".45" cy=".3" r=".8"><stop offset="0" stopColor="#FFA99A" /><stop offset=".55" stopColor="#E0473A" /><stop offset="1" stopColor="#A31F15" /></radialGradient>
+        <linearGradient id="diy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF09A" /><stop offset=".6" stopColor="#F7C928" /><stop offset="1" stopColor="#E3A008" /></linearGradient>
+      </defs>
+      ${kind === 'warning' ? html`
+        <path d="M16 3.2c.8 0 1.4.4 1.8 1.1l11.6 21.6c.7 1.4-.2 2.9-1.8 2.9H4.4c-1.6 0-2.5-1.5-1.8-2.9L14.2 4.3c.4-.7 1-1.1 1.8-1.1z" fill="url(#diy)" stroke="#A97600" strokeWidth=".9" />
+        <rect x="14.6" y="10.5" width="2.8" height="10" rx="1.2" fill="#2A2A2A" /><circle cx="16" cy="24.3" r="1.6" fill="#2A2A2A" />` : html`
+        <circle cx="16" cy="16" r="13.6" fill=${kind === 'error' ? 'url(#dir)' : 'url(#dib)'} stroke=${kind === 'error' ? '#8A1A12' : '#0F4A91'} strokeWidth=".9" />
+        ${kind === 'error'
+          ? html`<path d="M11.2 11.2l9.6 9.6M20.8 11.2l-9.6 9.6" stroke="#fff" strokeWidth="3" strokeLinecap="round" />`
+          : html`<circle cx="16" cy="9.6" r="2" fill="#fff" /><rect x="14.4" y="13.2" width="3.2" height="10.6" rx="1.3" fill="#fff" />`}
+        <ellipse cx="16" cy="9.5" rx="10" ry="6.3" fill="#fff" opacity=".3" />`}
+    </svg>`;
+  const Glyph = ({ kind }) => html`
+    <svg viewBox="0 0 12 10" width="13" height="11" aria-hidden="true">
+      ${kind === 'min' ? html`<rect x="2.5" y="6.5" width="7" height="2.2" fill="#fff" />`
+        : html`<path d="M2.2 1.4l7.6 7.2M9.8 1.4 2.2 8.6" stroke="#fff" strokeWidth="2" strokeLinecap="square" />`}
+    </svg>`;
+  const Go = () => html`<svg className="cl-go" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 3 10.5 8l-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>`;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -194,6 +528,13 @@
   const grain = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")`;
   // Data Saver / reduced-data: keep the plain CSS desktop, skip the 400KB atlas and the GPU work
   const saveData = !!(navigator.connection && navigator.connection.saveData) || window.matchMedia('(prefers-reduced-data: reduce)').matches;
+  // Desktop shader. Default: Ki.OS Dorfic (a dark, Ki-orange glass raymarch, from ksin's CC0 "Aero").
+  // ?bg=flip brings back the icon wall. The raymarch is heavy, so it renders smaller, smoothed, no pixel look.
+  const BACKDROP = new URLSearchParams(location.search).get('bg') === 'flip' ? {} : {
+    shaderUrl: 'shaders/ki_dorfic.frag', atlasUrls: null, uniforms: { uA: [0, 0, 0, 0] }, loop: 3600,
+    soft: { fps: 20, scale: 0.4, maxPixels: 150000 },
+    sharp: { fps: 30, scale: Math.min(1, 0.85 * (window.devicePixelRatio || 1)), maxPixels: 900000, minScale: 0.3, smooth: true, blur: false },
+  };
   const Desktop = ({ view = 'open' }) => {
     // Ki.OS icon wall shader (js/ki-flip.js). Until it is running, or if WebGL2 is
     // missing or the GPU drops it, the CSS desktop (watermark + rings) shows instead.
@@ -206,7 +547,7 @@
       if (saveData) return;
       let dead = false;
       import('./js/ki-flip.js')
-        .then((m) => m.startKiFlip(ref.current, { still: reduceMotion, view: viewNow.current, onLost: () => setShader(false) }))
+        .then((m) => m.startKiFlip(ref.current, { still: reduceMotion, view: viewNow.current, onLost: () => setShader(false), ...BACKDROP }))
         .then((s) => { if (dead) { if (s) s(); return; } if (s) { ctl.current = s; s.setView(viewNow.current); setShader(true); } })
         .catch((e) => console.warn('Ki.OS shader off:', e));
       return () => { dead = true; if (ctl.current) ctl.current(); ctl.current = null; };
@@ -225,23 +566,28 @@
     </div>`;
   };
 
-  /* ---- Generic Win9x dialog ---- */
-  const Dialog = ({ title, icon = 'info', iconColor = '#000080', children, onClose, okLabel = 'OK' }) => html`
-    <div role="dialog" aria-modal="true" aria-label=${title}
-         style=${{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center', padding: 16, background: 'rgba(0,0,0,.18)' }}
+
+  /* ---- Aero window: glass frame, caption, caption buttons, client area ---- */
+  const AeroWindow = ({ title, icon, onMin, onClose, children, style, bodyStyle, labelledBy }) => html`
+    <section className="aw" style=${style} aria-label=${title}>
+      <div className=${'aw-cap' + (onMin ? '' : ' closeonly')}>
+        ${icon}
+        <span className="aw-title">${title}</span>
+      </div>
+      <div className="aw-btns">
+        ${onMin && html`<button className="cb" aria-label="Minimize" onClick=${onMin}><${Glyph} kind="min" /></button>`}
+        ${onClose && html`<button className="cb close" aria-label="Close" onClick=${onClose}><${Glyph} kind="close" /></button>`}
+      </div>
+      <div className="aw-body" style=${bodyStyle}>${children}</div>
+    </section>`;
+
+  /* ---- Message box (aero_msgbox) ---- */
+  const Dialog = ({ title, icon = 'info', children, onClose, okLabel = 'OK' }) => html`
+    <div className="modal" role="dialog" aria-modal="true" aria-label=${title}
          onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <${Window} shadow style=${{ width: '100%', maxWidth: 360 }}>
-        <${WindowHeader} style=${{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span>${title}</span>
-          <${Button} size="sm" square aria-label="Close" onClick=${onClose} style=${{ fontWeight: 700 }}>×<//>
-        <//>
-        <${WindowContent} style=${{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-          <${PixelIcon} name=${icon} color=${iconColor} size=${32} />
-          <div style=${{ flex: 1, fontSize: 11, lineHeight: 1.45 }}>${children}</div>
-        <//>
-        <div style=${{ display: 'flex', justifyContent: 'center', padding: '0 16px 16px' }}>
-          <${Button} primary onClick=${onClose} style=${{ width: 90 }} autoFocus>${okLabel}<//>
-        </div>
+      <${AeroWindow} title=${title} onClose=${onClose} style=${{ width: '100%', maxWidth: 400 }}>
+        <div className="msg"><${DlgIcon} kind=${icon} /><div style=${{ flex: 1, minWidth: 0 }}>${children}</div></div>
+        <div className="strip"><button className="pb default" onClick=${onClose} autoFocus>${okLabel}</button></div>
       <//>
     </div>`;
 
@@ -256,137 +602,171 @@
     useEffect(() => { if (p >= 100) { const t = setTimeout(onDone, 350); return () => clearTimeout(t); } }, [p]);
     const line = BOOT_LINES[Math.min(BOOT_LINES.length - 1, Math.floor(p / 26))];
     return html`
-      <div style=${{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', padding: 16, zIndex: 40 }} onClick=${onDone}>
-        <${Window} shadow style=${{ width: '100%', maxWidth: 340 }}>
-          <${WindowHeader}>Ki.OS Setup<//>
-          <${WindowContent}>
-            <div style=${{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-              <${Hourglass} size=${32} />
-              <div>
-                <${Logo} style=${{ height: 26, display: 'block', marginBottom: 6 }} />
-                <div style=${{ fontSize: 11 }}>${line}</div>
+      <div className="modal" style=${{ zIndex: 40, background: 'none', paddingBottom: 16 }} onClick=${onDone}>
+        <${AeroWindow} title="Ki.OS Setup" icon=${html`<${Logo} onlyKi color="#fff" style=${{ height: 15, flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.85)) drop-shadow(0 0 3px rgba(40,14,2,.8))' }} title="" />`} style=${{ width: '100%', maxWidth: 380 }}>
+          <div style=${{ padding: '20px 20px 16px' }}>
+            <div style=${{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+              <div className="busy" role="img" aria-label="Working" />
+              <div style=${{ minWidth: 0 }}>
+                <${Logo} style=${{ height: 28, display: 'block', marginBottom: 6 }} />
+                <div style=${{ fontSize: 14, color: '#333' }}>${line}</div>
               </div>
             </div>
-            <${ProgressBar} variant="tile" value=${Math.floor(p)} />
-            <div style=${{ fontSize: 11, color: '#404040', marginTop: 10, textAlign: 'right' }}>tap to skip</div>
-          <//>
+            <div className="pbar" role="progressbar" aria-valuenow=${Math.floor(p)} aria-valuemin="0" aria-valuemax="100"><i style=${{ width: Math.floor(p) + '%' }} /></div>
+            <div style=${{ fontSize: 13, color: '#6D6D6D', marginTop: 10, textAlign: 'right' }}>tap to skip</div>
+          </div>
         <//>
       </div>`;
   };
 
-  /* ---- One link row ---- */
+  /* ---- Link rows: Win7 command links ---- */
   /* Booking address is stored reversed and only assembled when tapped, to keep scrapers off it */
   const openMail = (l) => (e) => { e.preventDefault(); window.location.href = 'mailto:' + l.mail.split('').reverse().join(''); };
-  const LinkButton = ({ l, big }) => html`
-    <${Button} as="a" href=${l.mail ? '#booking' : l.url} onClick=${l.mail ? openMail(l) : undefined}
-      target=${l.mail ? undefined : '_blank'} rel="noopener noreferrer"
-      fullWidth primary=${!!big}
-      style=${{ height: 'auto', minHeight: big ? 62 : 52, justifyContent: 'flex-start', gap: 12, padding: '8px 14px', fontSize: 22, color: '#0a0a0a', whiteSpace: 'normal' }}>
-      <${PixelIcon} name=${l.icon} color=${l.color} size=${big ? 28 : 24} />
-      <span style=${{ flex: 1, minWidth: 0, textAlign: 'left', display: 'flex', flexDirection: 'column', lineHeight: 1.1, gap: 2, overflowWrap: 'anywhere' }}>
-        <span class="kios-big" style=${{ textWrap: 'balance' }}>${l.label}</span>
-        ${l.sub && html`<span style=${{ fontSize: 11, color: '#404040' }}>${l.sub}</span>`}
+  const LinkButton = ({ l }) => html`
+    <a className="cl" href=${l.mail ? '#booking' : l.url} onClick=${l.mail ? openMail(l) : undefined}
+       target=${l.mail ? undefined : '_blank'} rel="noopener noreferrer">
+      <${Tile} name=${l.icon} color=${l.color} />
+      <span style=${{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <span className="cl-t">${l.label}</span>
+        ${l.sub && html`<span className="cl-s">${l.sub}</span>`}
       </span>
-      <${PixelIcon} name="ext" color="#000" size=${12} />
-    <//>`;
-
-  /* ---- Callout: Win98 notification balloon pointing at the featured link ---- */
-  const Callout = ({ l }) => html`
-    <a href=${l.url} target="_blank" rel="noopener noreferrer"
-       style=${{ position: 'relative', display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 16, padding: '10px 12px',
-                 background: '#FFFFE1', color: '#0a0a0a', border: '1px solid #000', borderRadius: 8, boxShadow: '2px 2px 0 #000' }}>
-      <${PixelIcon} name="info" color="#E56826" size=${24} />
-      <span style=${{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <b style=${{ fontSize: 11 }}>${l.callout || 'Now Playing'}</b>
-        <span class="kios-big" style=${{ lineHeight: 1.05, textWrap: 'balance' }}>${l.label}</span>
-        ${l.sub && html`<span style=${{ fontSize: 11, color: '#404040' }}>${l.sub} · tap to listen</span>`}
-      </span>
-      <${PixelIcon} name="ext" color="#000" size=${12} />
+      <${Go} />
     </a>`;
 
-  /* ---- Desktop folder icons: each opens a pop-up window ---- */
+  /* ---- Callout: Win7 notification balloon for the featured link ---- */
+  const Callout = ({ l }) => html`
+    <a className="balloon" href=${l.url} target="_blank" rel="noopener noreferrer">
+      <${DlgIcon} kind="info" size=${26} />
+      <span style=${{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <b style=${{ fontSize: 14 }}>${l.callout || 'Now Playing'}</b>
+        <span style=${{ fontSize: 18, lineHeight: 1.15, textWrap: 'balance' }}>${l.label}</span>
+        ${l.sub && html`<span style=${{ fontSize: 13, color: '#555' }}>${l.sub} · tap to listen</span>`}
+      </span>
+      <${Go} />
+    </a>`;
+
+  /* ---- Shows carousel: upcoming gigs with flyer thumbnails (cfg.shows) ---- */
+  // Shows come from the config: kios.py show-add / show-update / show-remove
+  const SHOWS = cfg.shows || [];
+  const ShowCarousel = ({ shows }) => {
+    const track = React.useRef(null);
+    const [at, setAt] = useState(0);
+    const go = (i) => { const t = track.current; t && t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }); };
+    const onScroll = (e) => { const t = e.currentTarget; setAt(Math.round(t.scrollLeft / Math.max(1, t.clientWidth))); };
+    const n = shows.length;
+    return html`
+      <section className="balloon shows" aria-label="Upcoming shows" style=${{ display: 'block', padding: '8px 0 9px' }}>
+        <div style=${{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px 6px' }}>
+          <b style=${{ fontSize: 14, color: '#B3511E' }}>${n > 1 ? 'Upcoming Shows' : 'Upcoming Show'}</b>
+          ${n > 1 && html`<span style=${{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <button className="shows-nav" aria-label="Previous show" disabled=${at === 0} onClick=${() => go(at - 1)}>‹</button>
+            <span style=${{ fontSize: 12, color: '#555', minWidth: 30, textAlign: 'center' }}>${at + 1} / ${n}</span>
+            <button className="shows-nav" aria-label="Next show" disabled=${at === n - 1} onClick=${() => go(at + 1)}>›</button>
+          </span>`}
+        </div>
+        <div className="shows-track" ref=${track} onScroll=${onScroll}>
+          ${shows.map((s, i) => html`
+            <a key=${i} className="shows-slide" href=${s.url || s.img} target="_blank" rel="noopener noreferrer"
+               aria-label=${`${s.label}, ${s.when}, ${s.where}`}>
+              <img src=${s.img} alt="" width="54" height="68" />
+              <span style=${{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style=${{ fontSize: 18, lineHeight: 1.15 }}>${s.label}</span>
+                <span style=${{ fontSize: 13, color: '#555' }}>${s.when}${s.note ? ` · ${s.note}` : ''}</span>
+                <span style=${{ fontSize: 13, color: '#555' }}>${s.where}</span>
+              </span>
+              <${Go} />
+            </a>`)}
+        </div>
+        ${n > 1 && html`<div style=${{ display: 'flex', justifyContent: 'center', gap: 6, paddingTop: 7 }}>
+          ${shows.map((_, i) => html`<button key=${i} className=${`shows-dot${i === at ? ' on' : ''}`} aria-label=${`Show ${i + 1}`} onClick=${() => go(i)} />`)}
+        </div>`}
+      </section>`;
+  };
+
+  /* ---- Desktop folder icons: each opens a window ---- */
   const DesktopIcons = ({ onOpen }) => html`
-    <nav aria-label="More" style=${{ display: 'flex', justifyContent: 'center', gap: 18, marginBottom: 14 }}>
+    <nav aria-label="More" style=${{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 'auto', paddingTop: 14 }}>
       ${(cfg.folders || []).map((f, i) => html`
-        <button key=${i} onClick=${(e) => { e.stopPropagation(); onOpen(i); }}
-          style=${{ all: 'unset', cursor: 'pointer', width: 84, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontFamily: 'inherit' }}>
-          <${PixelIcon} name="folder" color=${f.color || '#F2E33A'} size=${36} />
-          <span style=${{ color: '#fff', fontSize: 11, padding: '1px 3px', textAlign: 'center' }}>${f.title}</span>
+        <button key=${i} className="dicon" onClick=${(e) => { e.stopPropagation(); onOpen(i); }}>
+          <${SteelIcon} kind=${folderKind(f)} size=${58} />
+          <span>${f.title}</span>
         </button>`)}
     </nav>`;
 
   const FolderWindow = ({ folder, onClose }) => html`
-    <div role="dialog" aria-modal="true" aria-label=${folder.title}
-         style=${{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center', padding: '16px 12px 70px', background: 'rgba(0,0,0,.35)' }}
+    <div className="modal" role="dialog" aria-modal="true" aria-label=${folder.title}
          onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <${Window} shadow style=${{ width: '100%', maxWidth: 420, maxHeight: '100%', display: 'flex', flexDirection: 'column' }}>
-        <${WindowHeader} style=${{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34, flex: 'none' }}>
-          <span style=${{ display: 'flex', alignItems: 'center', gap: 6 }}><${PixelIcon} name="folder" color=${folder.color || '#F2E33A'} size=${16} /> ${folder.title}</span>
-          <${Button} size="sm" square aria-label="Close" onClick=${onClose} style=${{ fontWeight: 700 }}>×<//>
-        <//>
-        <div style=${{ overflowY: 'auto', padding: 12, display: 'grid', gap: 8 }}>
+      <${AeroWindow} title=${folder.title} icon=${html`<${SteelIcon} kind=${folderKind(folder)} size=${20} />`} onClose=${onClose}
+        style=${{ width: '100%', maxWidth: 440, maxHeight: '100%', display: 'flex', flexDirection: 'column' }}
+        bodyStyle=${{ flex: '1 1 auto', minHeight: 0 }}>
+        <div style=${{ overflowY: 'auto', padding: 12, display: 'grid', gap: 7 }}>
           ${folder.links.length ? folder.links.map((l, i) => html`<${LinkButton} key=${i} l=${l} />`) : html`
-            <${Frame} variant="field" style=${{ padding: '18px 14px', display: 'flex', gap: 12, alignItems: 'flex-start', background: '#fff' }}>
-              <${PixelIcon} name="info" color="#E56826" size=${32} />
+            <div style=${{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: '14px 8px' }}>
+              <${DlgIcon} kind="info" />
               <div style=${{ display: 'grid', gap: 6 }}>
-                <span class="kios-big">Under construction</span>
-                <span style=${{ fontSize: 11, lineHeight: 1.45 }}>${folder.note || 'This folder is still being built. Check back after the next Ki.OS update.'}</span>
+                <span style=${{ fontSize: 18, color: '#003399' }}>Under construction</span>
+                <span style=${{ fontSize: 15, lineHeight: 1.45 }}>${folder.note || 'This folder is still being built. Check back after the next Ki.OS update.'}</span>
               </div>
-            <//>`}
+            </div>`}
         </div>
-        <div style=${{ padding: '0 12px 10px', flex: 'none' }}>
-          <${Frame} variant="status" style=${{ width: '100%', padding: '3px 6px', fontSize: 11 }}>${folder.links.length} object(s)${folder.links.length ? '' : ' · under construction'}<//>
-        </div>
+        <div className="aw-status"><span>${folder.links.length} item${folder.links.length === 1 ? '' : 's'}${folder.links.length ? '' : ' · under construction'}</span></div>
       <//>
     </div>`;
 
-  const allLinks = [cfg.featured, ...(cfg.platforms || []), ...(cfg.folders || []).flatMap((f) => f.links)].filter(Boolean);
-
-  /* ---- Taskbar ---- */
+  /* ---- Superbar ---- */
   const Clock = () => {
-    const fmt = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const [t, setT] = useState(fmt());
-    useEffect(() => { const i = setInterval(() => setT(fmt()), 15000); return () => clearInterval(i); }, []);
-    return html`<${Frame} variant="well" style=${{ padding: '4px 10px', fontSize: 11 }}>${t}<//>`;
+    const now = () => new Date();
+    const [t, setT] = useState(now());
+    useEffect(() => { const i = setInterval(() => setT(now()), 15000); return () => clearInterval(i); }, []);
+    return html`<div className="clock">${t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}<br/>${t.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' })}</div>`;
   };
 
-  const MI = { justifyContent: 'flex-start', gap: 12 };
   const Taskbar = ({ open, setOpen, onAbout, onShutdown, onFolder, minimized, onTask }) => {
     const contact = cfg.booking;
+    const pick = (fn) => (e) => { setOpen(false); fn(e); };
+    const key = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(fn)(e); } };
     return html`
-      <${AppBar} position="fixed" style=${{ top: 'auto', bottom: 0, zIndex: 30, paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <${Toolbar} style=${{ justifyContent: 'space-between', position: 'relative' }}>
-          <div style=${{ position: 'relative' }}>
-            <${Button} active=${open} onClick=${() => setOpen(!open)} aria-expanded=${open} aria-haspopup="menu"
-              style=${{ fontWeight: 700, gap: 6, height: 38 }}>
-              <${Logo} onlyKi style=${{ height: 16 }} title="" />
-              Start
-            <//>
-            ${open && html`
-              <${MenuList} role="menu" style=${{ position: 'absolute', left: 0, bottom: '100%', width: 220, zIndex: 60 }} onClick=${() => setOpen(false)}>
-                ${(cfg.folders || []).map((f, i) => html`<${MenuListItem} key=${'f' + i} size="lg" style=${MI} onClick=${() => onFolder(i)}><${PixelIcon} name="folder" color=${f.color || '#F2E33A'} />${f.title}<//>`)}
-                <${Separator} />
-                <${MenuListItem} size="lg" style=${MI} onClick=${onAbout}><${PixelIcon} name="info" color="#000080" />About Ki.OS<//>
-                ${contact && html`<${MenuListItem} size="lg" style=${MI} onClick=${openMail(contact)}><${PixelIcon} name="mail" color=${contact.color} />Contact<//>`}
-                <${Separator} />
-                <${MenuListItem} size="lg" style=${MI} onClick=${onShutdown}><${PixelIcon} name="window" color="#E8453C" />Shut Down…<//>
-              <//>`}
-          </div>
-          <${Button} active=${!minimized} onClick=${onTask} aria-pressed=${!minimized}
-            aria-label=${minimized ? 'Restore Links.exe' : 'Minimize Links.exe'}
-            style=${{ flex: '1 1 auto', minWidth: 0, maxWidth: 170, margin: '0 6px', height: 38, justifyContent: 'flex-start', gap: 6, fontWeight: minimized ? 400 : 700 }}>
-            <${Logo} onlyKi style=${{ height: 13, flex: 'none' }} title="" />
-            <span style=${{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Links.exe</span>
-          <//>
-          <${Clock} />
-        <//>
-      <//>`;
+      <footer className="tb">
+        <div style=${{ position: 'relative', display: 'flex' }}>
+          <button className="orb" onClick=${() => setOpen(!open)} aria-expanded=${open} aria-haspopup="menu" aria-label="Start">
+            <${KiSprite} />
+          </button>
+          ${open && html`
+            <div className="aw sm" role="menu" aria-label="Start menu" onClick=${(e) => e.stopPropagation()}>
+              <ul className="sm-left" role="none">
+                ${(cfg.folders || []).map((f, i) => html`
+                  <li key=${'f' + i} role="menuitem" tabIndex="0" onClick=${pick(() => onFolder(i))} onKeyDown=${key(() => onFolder(i))}>
+                    <${SteelIcon} kind=${folderKind(f)} size=${30} />${f.title}
+                  </li>`)}
+                <li role="separator" className="sm-sep" />
+                <li role="menuitem" tabIndex="0" onClick=${pick(onAbout)} onKeyDown=${key(onAbout)}><${Tile} name="info" color="#3C7FB1" size=${30} />About Ki.OS</li>
+              </ul>
+              <ul className="sm-right" role="none">
+                <li role="none" style=${{ display: 'block', padding: 0, minHeight: 0, border: 0, background: 'none' }}><div className="sm-pic"><img src=${cfg.avatar} alt="" /></div></li>
+                <li role="menuitem" tabIndex="0" onClick=${pick(onTask)} onKeyDown=${key(onTask)}>${minimized ? 'Links.exe' : 'Desktop'}</li>
+                ${contact && html`<li role="menuitem" tabIndex="0" onClick=${pick(openMail(contact))} onKeyDown=${key(openMail(contact))}>Contact</li>`}
+                <li role="menuitem" tabIndex="0" onClick=${pick(onAbout)} onKeyDown=${key(onAbout)}>Help</li>
+                <li role="none" className="sm-off" style=${{ padding: 0, minHeight: 0, border: 0, background: 'none' }}><button className="pb" onClick=${pick(onShutdown)}>Shut down</button></li>
+              </ul>
+            </div>`}
+        </div>
+        <button className="tbtn" onClick=${onTask} aria-pressed=${!minimized} aria-label=${minimized ? 'Restore Links.exe' : 'Minimize Links.exe'}>
+          <${Logo} onlyKi color="#fff" style=${{ height: 15, flex: 'none' }} title="" />
+          <span style=${{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Links.exe</span>
+        </button>
+        <${Clock} />
+        <button className="showdesk" aria-label="Show desktop" title="Show desktop" onClick=${onTask} />
+      </footer>`;
   };
 
   const ShutDown = ({ onRestart }) => html`
     <div onClick=${onRestart} role="button" tabIndex="0" aria-label="Restart Ki.OS"
-      style=${{ position: 'fixed', inset: 0, zIndex: 100, background: '#000', color: '#E56826', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24, fontSize: 22, lineHeight: 1.5, cursor: 'pointer' }}>
-      <div><span class="kios-big">It's now safe to close this tab.</span><br/><span style=${{ fontSize: 11, color: '#808080' }}>(tap to restart Ki.OS)</span></div>
+      style=${{ position: 'fixed', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24, cursor: 'pointer',
+                background: 'radial-gradient(ellipse at 50% 42%, rgba(229,104,38,.28) 0, rgba(229,104,38,.06) 38%, #000 72%)', color: '#fff' }}>
+      <div>
+        <div style=${{ fontSize: 26, fontWeight: 300, textShadow: '0 0 12px rgba(229,104,38,.7)' }}>It's now safe to close this tab.</div>
+        <div style=${{ fontSize: 14, color: '#9A9A9A', marginTop: 10 }}>(tap to restart Ki.OS)</div>
+      </div>
     </div>`;
 
   /* ---- App ---- */
@@ -405,56 +785,40 @@
       return () => window.removeEventListener('keydown', onKey);
     }, []);
 
+    const count = (cfg.platforms || []).length + (cfg.booking ? 1 : 0);
     return html`
-      <${ThemeProvider} theme=${theme}>
+      <${React.Fragment}>
         <${Desktop} view=${booting ? 'boot' : minimized ? 'min' : 'open'} />
         ${booting ? html`<${Boot} onDone=${finishBoot} />` : html`
-          <main style=${{ position: 'relative', zIndex: 1, minHeight: '100%', padding: '18px 12px calc(84px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+          <main style=${{ position: 'relative', zIndex: 1, minHeight: '100%', padding: '16px 12px calc(76px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
                 onClick=${() => menu && setMenu(false)}>
-            <${DesktopIcons} onOpen=${setFolder} />
-            ${!minimized && html`<${Window} shadow style=${{ width: '100%', maxWidth: 440 }}>
-              <${WindowHeader} style=${{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 34 }}>
-                <span style=${{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <${Logo} onlyKi color="#fff" style=${{ height: 14 }} title="" /> Links.exe
-                </span>
-                <span style=${{ display: 'flex', gap: 2 }}>
-                  <${Button} size="sm" square aria-label="Minimize" onClick=${() => setMinimized(true)}>
-                    <span aria-hidden="true" style=${{ width: 8, height: 2, background: '#000', alignSelf: 'flex-end', marginBottom: 3 }} />
-                  <//>
-                  <${Button} size="sm" square aria-label="Close" style=${{ fontWeight: 700 }}
-                    onClick=${() => setDialog('close')}>×<//>
-                </span>
-              <//>
-
-              <${Toolbar} noPadding style=${{ padding: '2px 4px' }}>
-                <${Button} variant="menu" size="sm" onClick=${() => setDialog('about')}><u>H</u>elp<//>
-              <//>
-
-              <${WindowContent} style=${{ padding: '14px 14px 12px' }}>
-                <div style=${{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 18 }}>
-                  <${Frame} variant="field" style=${{ padding: 3, flex: 'none', lineHeight: 0 }}>
-                    <img src=${cfg.avatar} alt=${cfg.name} width="92" height="92" style=${{ display: 'block', width: 92, height: 92, objectFit: 'cover', imageRendering: 'pixelated' }} />
-                  <//>
-                  <div style=${{ minWidth: 0 }}>
-                    <${Logo} style=${{ height: 40, maxWidth: '100%', display: 'block', marginBottom: 8 }} />
-                    <div style=${{ fontWeight: 700, fontSize: 11 }}>${cfg.tagline}</div>
-                    <div style=${{ fontSize: 11, color: '#404040', marginTop: 2 }}>${cfg.version}</div>
+            ${!minimized && html`
+              <${AeroWindow} title="Links.exe" icon=${html`<${Logo} onlyKi color="#fff" style=${{ height: 15, flex: 'none', filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.85)) drop-shadow(0 0 3px rgba(40,14,2,.8))' }} title="" />`}
+                onMin=${() => setMinimized(true)} onClose=${() => setDialog('close')} style=${{ width: '100%', maxWidth: 460 }}>
+                <div className="aw-menu"><button onClick=${() => setDialog('about')}>Help</button></div>
+                <div style=${{ padding: '16px 14px 14px' }}>
+                  <div style=${{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 16 }}>
+                    <div className="sm-pic" style=${{ width: 96, height: 96, margin: 0, flex: 'none' }}>
+                      <img src=${cfg.avatar} alt=${cfg.name} width="90" height="90" />
+                    </div>
+                    <div style=${{ minWidth: 0 }}>
+                      <${Logo} style=${{ height: 40, maxWidth: '100%', display: 'block', marginBottom: 8 }} />
+                      <div style=${{ fontWeight: 600, fontSize: 14 }}>${cfg.tagline}</div>
+                      <div style=${{ fontSize: 13, color: '#5A6779', marginTop: 2 }}>${cfg.version}</div>
+                    </div>
                   </div>
+
+                  ${SHOWS.length > 0 && html`<${ShowCarousel} shows=${SHOWS} />`}
+                  ${cfg.featured && html`<${Callout} l=${cfg.featured} />`}
+
+                  <nav aria-label="Platforms" style=${{ display: 'grid', gap: 7 }}>
+                    ${(cfg.platforms || []).map((l, i) => html`<${LinkButton} key=${i} l=${l} />`)}
+                    ${cfg.booking && html`<${LinkButton} l=${cfg.booking} />`}
+                  </nav>
                 </div>
-
-                ${cfg.featured && html`<${Callout} l=${cfg.featured} />`}
-
-                <nav aria-label="Platforms" style=${{ display: 'grid', gap: 8, marginBottom: 12 }}>
-                  ${(cfg.platforms || []).map((l, i) => html`<${LinkButton} key=${i} l=${l} />`)}
-                  ${cfg.booking && html`<${LinkButton} l=${cfg.booking} />`}
-                </nav>
-
-                <div style=${{ display: 'flex', gap: 4, marginTop: 2 }}>
-                  <${Frame} variant="status" style=${{ flex: 1, padding: '3px 6px', fontSize: 11 }}>${(cfg.platforms || []).length + (cfg.booking ? 1 : 0)} object(s)<//>
-                  <${Frame} variant="status" style=${{ padding: '3px 6px', fontSize: 11 }}>${cfg.version}<//>
-                </div>
-              <//>
-            <//>`}
+                <div className="aw-status"><span>${count} items</span><span>${cfg.version}</span></div>
+              <//>`}
+            <${DesktopIcons} onOpen=${setFolder} />
           </main>`}
 
         ${!booting && html`<${Taskbar} open=${menu} setOpen=${setMenu} onAbout=${() => setDialog('about')} onShutdown=${() => setOff(true)} onFolder=${setFolder}
@@ -472,7 +836,7 @@
             </ul>
           <//>`}
         ${dialog === 'close' && html`
-          <${Dialog} title="Ki.OS" icon="window" iconColor="#E8453C" onClose=${() => setDialog(null)}>
+          <${Dialog} title="Ki.OS" icon="warning" onClose=${() => setDialog(null)}>
             Links.exe cannot be closed.<br/>It is the operating system.
           <//>`}
         ${folder !== null && cfg.folders[folder] && html`<${FolderWindow} folder=${cfg.folders[folder]} onClose=${() => setFolder(null)} />`}
