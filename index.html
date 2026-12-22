@@ -47,9 +47,10 @@
     { "label": "X", "sub": "@itsdjki", "url": "https://x.com/itsdjki", "icon": "x", "color": "#000000" }
   ],
   "booking": { "label": "Booking", "sub": "info[@]itsdjki.com", "mail": "moc.ikjdsti@ofni", "icon": "mail", "color": "#F2E33A" },
-  "featured": { "label": "RaveStation Vol. 1", "sub": "Nawty Records", "url": "https://hypeddit.com/nawtyrecords/ravestationvol1", "icon": "disc", "color": "#E56826" },
+  "featured": { "label": "PackCleaner", "sub": "Sample pack cleaner · Beta 1", "url": "https://github.com/itsdjki/packcleaner-releases/releases", "icon": "floppy", "color": "#E56826", "callout": "New Software", "cta": "tap to download", "open": "PackCleaner" },
   "folders": [
     { "title": "Music", "links": [
+      { "label": "RaveStation Vol. 1", "sub": "Nawty Records", "url": "https://hypeddit.com/nawtyrecords/ravestationvol1", "icon": "disc", "color": "#E56826" },
       { "label": "DUB PACK VOL. 3", "sub": "SoundCloud", "url": "https://soundcloud.com/itsdjki/sets/dub-pack-vol-3", "icon": "cloud", "color": "#E56826" },
       { "label": "Come Again w/ Kiefer Ian", "sub": "Hypeddit", "url": "https://hypeddit.com/kikieferian/comeagain-1", "icon": "disc", "color": "#2FB3D3" },
       { "label": "What Is Dancing / To The Beat", "sub": "Spotify · Album", "url": "https://open.spotify.com/album/3EDp21LqznDyznSTFj3cQl", "icon": "note", "color": "#34C04A" },
@@ -64,6 +65,10 @@
       { "label": "Poducer x Ki. Dub Siren Pack", "sub": "Tally", "url": "https://tally.so/r/3EjM22", "icon": "floppy", "color": "#F2E33A" }
     ] },
     { "title": "Merch", "note": "New Ki.OS merch is still compiling. Check back after the next drop.", "links": [
+    ] },
+    { "title": "PackCleaner", "icon": false, "note": "Free beta. It isn’t signed yet, so your computer will warn you the first time. Mac: System Settings > Privacy & Security > Open Anyway. Windows: More info > Run anyway.", "links": [
+      { "label": "Mac", "sub": "Apple silicon · DMG", "url": "https://github.com/itsdjki/packcleaner-releases/releases/download/v1.0.0-beta.1/PackCleaner-mac.dmg", "icon": "floppy", "color": "#E56826" },
+      { "label": "Windows", "sub": "ZIP", "url": "https://github.com/itsdjki/packcleaner-releases/releases/download/v1.0.0-beta.1/PackCleaner-windows.zip", "icon": "floppy", "color": "#2FB3D3" }
     ] }
   ]
 }
@@ -291,23 +296,23 @@
     <//>`;
 
   /* ---- Callout: Win98 notification balloon pointing at the featured link ---- */
-  const Callout = ({ l }) => html`
-    <a href=${l.url} target="_blank" rel="noopener noreferrer"
+  const Callout = ({ l, onOpen }) => { const i = (cfg.folders || []).findIndex((f) => f.title === l.open); return html`
+    <a href=${l.url} onClick=${i < 0 ? undefined : (e) => { e.preventDefault(); onOpen(i); }} target="_blank" rel="noopener noreferrer"
        style=${{ position: 'relative', display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 16, padding: '10px 12px',
                  background: '#FFFFE1', color: '#0a0a0a', border: '1px solid #000', borderRadius: 8, boxShadow: '2px 2px 0 #000' }}>
       <${PixelIcon} name="info" color="#E56826" size=${24} />
       <span style=${{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
         <b style=${{ fontSize: 11 }}>${l.callout || 'Now Playing'}</b>
         <span class="kios-big" style=${{ lineHeight: 1.05, textWrap: 'balance' }}>${l.label}</span>
-        ${l.sub && html`<span style=${{ fontSize: 11, color: '#404040' }}>${l.sub} · tap to listen</span>`}
+        ${l.sub && html`<span style=${{ fontSize: 11, color: '#404040' }}>${l.sub} · ${l.cta || 'tap to listen'}</span>`}
       </span>
-      <${PixelIcon} name="ext" color="#000" size=${12} />
-    </a>`;
+      ${i < 0 && html`<${PixelIcon} name="ext" color="#000" size=${12} />`}
+    </a>`; };
 
   /* ---- Desktop folder icons: each opens a pop-up window ---- */
   const DesktopIcons = ({ onOpen }) => html`
     <nav aria-label="More" style=${{ display: 'flex', justifyContent: 'center', gap: 18, marginBottom: 14 }}>
-      ${(cfg.folders || []).map((f, i) => html`
+      ${(cfg.folders || []).map((f, i) => f.icon !== false && html`
         <button key=${i} onClick=${(e) => { e.stopPropagation(); onOpen(i); }}
           style=${{ all: 'unset', cursor: 'pointer', width: 84, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontFamily: 'inherit' }}>
           <${PixelIcon} name="folder" color=${f.color || '#F2E33A'} size=${36} />
@@ -333,6 +338,7 @@
                 <span style=${{ fontSize: 11, lineHeight: 1.45 }}>${folder.note || 'This folder is still being built. Check back after the next Ki.OS update.'}</span>
               </div>
             <//>`}
+          ${folder.links.length > 0 && folder.note && html`<div style=${{ fontSize: 11, lineHeight: 1.45, padding: '2px 2px 0' }}>${folder.note}</div>`}
         </div>
         <div style=${{ padding: '0 12px 10px', flex: 'none' }}>
           <${Frame} variant="status" style=${{ width: '100%', padding: '3px 6px', fontSize: 11 }}>${folder.links.length} object(s)${folder.links.length ? '' : ' · under construction'}<//>
@@ -442,7 +448,7 @@
                   </div>
                 </div>
 
-                ${cfg.featured && html`<${Callout} l=${cfg.featured} />`}
+                ${cfg.featured && html`<${Callout} l=${cfg.featured} onOpen=${setFolder} />`}
 
                 <nav aria-label="Platforms" style=${{ display: 'grid', gap: 8, marginBottom: 12 }}>
                   ${(cfg.platforms || []).map((l, i) => html`<${LinkButton} key=${i} l=${l} />`)}
