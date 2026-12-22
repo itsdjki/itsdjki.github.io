@@ -47,7 +47,7 @@
     { "label": "X", "sub": "@itsdjki", "url": "https://x.com/itsdjki", "icon": "x", "color": "#000000" }
   ],
   "booking": { "label": "Booking", "sub": "info[@]itsdjki.com", "mail": "moc.ikjdsti@ofni", "icon": "mail", "color": "#F2E33A" },
-  "featured": { "label": "PackCleaner", "sub": "Sample pack cleaner · Beta", "url": "https://github.com/itsdjki/packcleaner-releases/releases", "icon": "floppy", "color": "#E56826", "callout": "New Software", "cta": "tap to download", "open": "PackCleaner", "img": "img/packcleaner.webp" },
+  "featured": { "label": "PackCleaner", "sub": "Sample pack cleaner · Beta", "url": "https://github.com/itsdjki/packcleaner-releases/releases", "icon": "floppy", "color": "#E56826", "callout": "New Software", "cta": "tap to download", "open": "PackCleaner", "page": "packcleaner/", "img": "img/packcleaner.webp" },
   "folders": [
     { "title": "Music", "links": [
       { "label": "RaveStation Vol. 1", "sub": "Nawty Records", "url": "https://hypeddit.com/nawtyrecords/ravestationvol1", "icon": "disc", "color": "#E56826" },
@@ -66,7 +66,7 @@
     ] },
     { "title": "Merch", "note": "New Ki.OS merch is still compiling. Check back after the next drop.", "links": [
     ] },
-    { "title": "PackCleaner", "icon": false, "img": "img/packcleaner.webp", "note": "Free beta. It isn’t signed yet, so your computer will warn you the first time. Mac: System Settings > Privacy & Security > Open Anyway. Windows: More info > Run anyway.", "links": [
+    { "title": "PackCleaner", "icon": false, "page": "packcleaner/", "img": "img/packcleaner.webp", "note": "Free beta. It isn’t signed yet, so your computer will warn you the first time. Mac: System Settings > Privacy & Security > Open Anyway. Windows: More info > Run anyway.", "links": [
       { "label": "Mac", "sub": "Apple silicon · DMG", "url": "https://github.com/itsdjki/packcleaner-releases/releases/download/v1.0.0-beta.1/PackCleaner-mac.dmg", "icon": "floppy", "color": "#E56826" },
       { "label": "Windows", "sub": "ZIP", "url": "https://github.com/itsdjki/packcleaner-releases/releases/download/v1.0.0-beta.1/PackCleaner-windows.zip", "icon": "floppy", "color": "#2FB3D3" }
     ] }
@@ -297,7 +297,7 @@
 
   /* ---- Callout: Win98 notification balloon pointing at the featured link ---- */
   const Callout = ({ l, onOpen }) => { const i = (cfg.folders || []).findIndex((f) => f.title === l.open); return html`
-    <a href=${l.url} onClick=${i < 0 ? undefined : (e) => { e.preventDefault(); onOpen(i); }} target="_blank" rel="noopener noreferrer"
+    <a href=${l.url} onClick=${i < 0 ? undefined : (e) => { e.preventDefault(); if (l.page && window.matchMedia('(min-width: 900px)').matches) window.location.href = l.page; else onOpen(i); }} target="_blank" rel="noopener noreferrer"
        style=${{ position: 'relative', display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 16, padding: '10px 12px',
                  background: '#FFFFE1', color: '#0a0a0a', border: '1px solid #000', borderRadius: 8, boxShadow: '2px 2px 0 #000' }}>
       ${l.img ? html`<img src=${l.img} alt="" width="56" height="56" style=${{ flex: 'none', alignSelf: 'center' }} />` : html`<${PixelIcon} name="info" color="#E56826" size=${24} />`}
@@ -338,6 +338,7 @@
                 <span style=${{ fontSize: 11, lineHeight: 1.45 }}>${folder.note || 'This folder is still being built. Check back after the next Ki.OS update.'}</span>
               </div>
             <//>`}
+          ${folder.page && html`<${LinkButton} l=${{ label: 'More details', sub: 'Screenshots and how to install', url: folder.page, icon: 'info', color: '#000080' }} />`}
           ${folder.links.length > 0 && folder.note && html`<div style=${{ fontSize: 11, lineHeight: 1.45, padding: '2px 2px 0' }}>${folder.note}</div>`}
         </div>
         <div style=${{ padding: '0 12px 10px', flex: 'none' }}>

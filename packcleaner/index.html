@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E56826">
+<title>PackCleaner :: Ki.OS</title>
+<meta name="description" content="Free app for Mac and Windows that sorts, names and repairs old sample packs.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://www.itsdjki.com/packcleaner/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ki.OS">
+<meta property="og:url" content="https://www.itsdjki.com/packcleaner/">
+<meta property="og:title" content="PackCleaner">
+<meta property="og:description" content="Free app for Mac and Windows that sorts, names and repairs old sample packs.">
+<meta property="og:image" content="https://www.itsdjki.com/img/og-kios.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: 'w95fa'; src: url('../fonts/w95fa.woff2') format('woff2'); font-display: swap }
+  * { box-sizing: border-box }
+  html { background: #000; -webkit-text-size-adjust: 100% }
+  body { margin: 0; padding: 28px 16px 56px; color: #0a0a0a; font: 17px/1.5 'w95fa', Tahoma, Geneva, sans-serif; -webkit-font-smoothing: antialiased }
+  /* the Ki.OS rings, as on the main page without its shader; they stay put while the page scrolls */
+  .rings { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1 }
+  .rings i { position: absolute; width: 46vw; height: 46vw; max-width: 420px; max-height: 420px; border: 4px solid; border-radius: 50% }
+  main { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px }
+  h1, h2, h3, p, ol, table { margin: 0; font-weight: 400 }
+  h1 { font-size: clamp(40px, 6vw, 60px); line-height: 1 }
+  h2 { font-size: 30px; line-height: 1.15; text-wrap: balance }
+  h3 { font-size: 21px }
+  a { color: inherit }
+  :focus-visible { outline: 2px dotted #000; outline-offset: -6px }
+
+  .win { background: #C0C0C0; padding: 4px; box-shadow: inset 1px 1px 0 #DFDFDF, inset -1px -1px 0 #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080 }
+  .bar { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; color: #fff; background: linear-gradient(90deg, #E56826, #F5A36B); font-size: 18px }
+  .in { padding: 28px }
+  .btn { display: inline-flex; flex-direction: column; justify-content: center; min-height: 60px; padding: 8px 24px; background: #C0C0C0; text-decoration: none; font-size: 22px; line-height: 1.15;
+         box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #000, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #808080 }
+  .btn small { font-size: 15px; color: #333 }
+  .btn:hover { background: #cdcdcd }
+  .btn:active { box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #fff, inset 2px 2px 0 #808080 }
+
+  .hero { display: grid; grid-template-columns: 220px 1fr; gap: 36px; align-items: center }
+  .hero img { width: 220px; height: 220px }
+  .hero p { font-size: 21px; line-height: 1.4; max-width: 34em; margin: 14px 0 22px }
+  .get { display: flex; flex-wrap: wrap; gap: 12px }
+  .free { font-size: 16px !important; margin: 14px 0 0 !important; color: #333 }
+
+  figure { margin: 0 }
+  figure img { display: block; width: 100%; height: auto }
+  .cap { padding: 22px 28px }
+  .cap p { margin-top: 8px; max-width: 62ch }
+  .shot { display: grid; gap: 14px }
+  .side { grid-template-columns: 5fr 7fr; gap: 32px; align-items: center }
+
+  .names { width: 100%; border-collapse: collapse; background: #fff; box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff; margin-top: 18px }
+  .names th { text-align: left; font-weight: 400; color: #333; border-bottom: 1px solid #808080 }
+  .names td, .names th { padding: 9px 14px; vertical-align: top }
+  .names td:first-child { color: #666; white-space: nowrap }
+  .names td:last-child { font-size: 19px }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 32px; margin-top: 28px }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin-top: 18px }
+  ol { padding-left: 24px } li + li { margin-top: 4px }
+  .note { background: #FFFFE1; border: 1px solid #000; padding: 14px 18px; margin-top: 26px }
+  footer { color: #c9c9c9; display: flex; flex-wrap: wrap; gap: 8px 28px }
+  footer { justify-self: start; background: #000; padding: 4px 8px; margin-left: -8px }
+  footer a, .mail { text-underline-offset: 3px }
+
+  @media (max-width: 760px) {
+    body { padding: 12px 10px 40px } main { gap: 32px } .in { padding: 20px 16px }
+    .hero { grid-template-columns: 1fr; gap: 16px } .hero img { width: 132px; height: 132px } .hero p { font-size: 19px }
+    .btn { flex: 1 1 100% }
+    .side, .two, .facts { grid-template-columns: 1fr }
+    .names thead { display: none } .names td { display: block; padding: 0 14px } .names td:first-child { padding-top: 10px } .names td:last-child { padding-bottom: 10px } .names tr + tr td:first-child { border-top: 1px solid #C0C0C0 }
+  }
+</style>
+</head>
+<body>
+<div class="rings" aria-hidden="true">
+  <i style="left:-14vw;top:8vh;color:#E8453C"></i><i style="right:-14vw;top:-6vh;color:#2FB3D3"></i>
+  <i style="right:-16vw;top:58vh;color:#34C04A"></i><i style="left:-16vw;top:72vh;color:#F2E33A"></i>
+</div>
+<main>
+  <section class="win">
+    <div class="bar">PackCleaner.exe</div>
+    <div class="in hero">
+      <img src="logo.webp" width="220" height="220" alt="PackCleaner logo: a flame character on a CD">
+      <div>
+        <h1>PackCleaner</h1>
+        <p>Point it at your old sample packs. It listens to every sound, then sorts, names and repairs them into a library you can use.</p>
+        <div class="get">
+          <a class="btn" href="https://github.com/itsdjki/packcleaner-releases/releases/download/v1.0.0-beta.1/PackCleaner-mac.dmg">Download for Mac<small>Apple silicon</small></a>
+          <a class="btn" href="https://github.com/itsdjki/packcleaner-releases/releases/download/v1.0.0-beta.1/PackCleaner-windows.zip">Download for Windows<small>Zip file</small></a>
+        </div>
+        <p class="free">Free beta. <a href="#install">Read this before you open it</a>, because it isn’t signed yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <figure class="shot">
+    <img src="review.webp" width="1800" height="1324" alt="The Review screen: each sound’s new name, type, key and BPM beside its original file name">
+    <figcaption class="win cap"><h2>Check its work by ear</h2><p>Play any sound and fix its type, key or tempo in a click. The ones it wasn’t sure about are highlighted. Correct one, and it finds others that sound like it.</p></figcaption>
+  </figure>
+
+  <section class="win">
+    <div class="bar">What it does</div>
+    <div class="in">
+      <h2>From “SOUND 14.wav” to something you can search</h2>
+      <table class="names">
+        <thead><tr><th>In the pack</th><th>In your library</th></tr></thead>
+        <tbody>
+          <tr><td>SOUND 14.wav</td><td>Bass - Sub Hit C - Vintage Drum Machine Kit.wav</td></tr>
+          <tr><td>CHH2.wav</td><td>Hat - Closed 2 - Vintage Drum Machine Kit.wav</td></tr>
+          <tr><td>GROOVE A.wav</td><td>Drum Loop - Groove A 96bpm - Vintage Drum Machine Kit.wav</td></tr>
+        </tbody>
+      </table>
+      <div class="facts">
+        <div><h3>Opens old formats</h3><p>Zip, 7z, RAR and ISO files, audio CD rips, and Akai S1000 and S3000 discs.</p></div>
+        <div><h3>Repairs the audio</h3><p>Splits long takes, joins left and right halves, evens out the level and leaves out duplicates.</p></div>
+        <div><h3>Builds instruments</h3><p>Turns multisampled packs into Ableton Sampler instruments, if you have Ableton Live.</p></div>
+      </div>
+      <p class="note">Your original packs are only ever read. Everything new goes into a separate folder.</p>
+    </div>
+  </section>
+
+  <section class="shot side">
+    <div class="win cap"><h2>Queue up a whole folder</h2><p>Tick the packs you want and press Start. They run one at a time in the background, and it pauses if your computer runs low on memory.</p></div>
+    <figure><img src="queue.webp" width="1800" height="1324" loading="lazy" alt="The Queue screen with one pack being cleaned and others waiting"></figure>
+  </section>
+
+  <section class="shot side">
+    <div class="win cap"><h2>Two ways to listen</h2><p>Standard is ready straight away. It measures each sound and reads the names.</p><p>Smart also uses a trained audio model, so there’s less to fix. It’s a one-time download inside the app: 0.7 GB, or 2.6 GB on a PC with an NVIDIA RTX card.</p></div>
+    <figure><img src="listen.webp" loading="lazy" alt="First start: choosing between Standard and Smart"></figure>
+  </section>
+
+  <section class="win" id="install">
+    <div class="bar">Read me first</div>
+    <div class="in">
+      <h2>Opening it the first time</h2>
+      <p style="margin-top:8px">The beta isn’t signed, so your computer will stop it once.</p>
+      <div class="two">
+        <div><h3>Mac</h3><ol><li>Drag PackCleaner to Applications and open it.</li><li>When macOS blocks it, go to System Settings &gt; Privacy &amp; Security.</li><li>Choose Open Anyway.</li></ol></div>
+        <div><h3>Windows</h3><ol><li>Unzip the whole folder and open PackCleaner.exe.</li><li>If Windows shows a warning, choose More info.</li><li>Choose Run anyway.</li></ol></div>
+        <div><h3>What you need</h3><p>A Mac with Apple silicon, or a Windows PC. Smart needs 8 GB of memory, and macOS 14 or later on a Mac.</p></div>
+        <div><h3>What goes online</h3><p>Your sounds never leave your computer. It connects only when you download packs from archive.org or set up Smart.</p></div>
+      </div>
+      <p class="note">Found a bug? <a class="mail" href="#help" data-mail="moc.ikjdsti@xela">Email me</a> with what happened and which pack it was.</p>
+    </div>
+  </section>
+
+  <footer><a href="/">Back to Ki.OS</a><a href="https://github.com/itsdjki/packcleaner-releases/releases">All versions</a></footer>
+</main>
+<script>
+  /* the address is stored reversed and only put together when clicked, to keep scrapers off it */
+  document.querySelectorAll('[data-mail]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); location.href = 'mailto:' + a.dataset.mail.split('').reverse().join(''); }); });
+</script>
+</body>
+</html>
